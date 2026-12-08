@@ -11,6 +11,8 @@ same edit. Never overwrite earlier entries — append only.
 
 | Date / time | Change | File(s) touched | Result / status |
 |---|---|---|---|
+| 2026-12-08 11:20 | **Python bot: RSI confirmed by average high/low levels** (M15, last 20 closed bars) | `main.py`, `changelog.md` | **CODE OK** - `avg_levels()` returns (avg low, avg high); BUY only at/below avg low, SELL only at/above avg high; `log_level_reject` logs `NO_TRADE` once per candle/TF; py_compile + smoke test PASS; live M15 avg low 3774.54 / avg high 3784.94; MQL5 EA untouched |
+| 2026-12-08 10:55 | **Python bot: RSI now runs on H1 + M15** (Bollinger/SAR/confirmations unchanged) | `main.py`, `changelog.md` | **CODE OK** - `RSI_TIMEFRAMES = (H1, M15)`, per-TF once-per-candle guard, one entry per loop; py_compile + smoke test PASS; live read H1 RSI 54.34 / M15 50.49 (no signal); MQL5 EA untouched |
 | 2026-12-08 07:15 | **Overnight demo-forward check (M30)**: correct instance survived the night; brief connection drop 05:55 reconnected; no trades | `changelog.md` | **RUNNING (demo)** - banner 22:27:31 matches validated baseline exactly; 0 positions/orders; CSV size hidden while EA holds file open |
 | 2026-12-07 21:50 | **Demo attach verified (M30)**: confirmed correct single M30 demo-forward instance running after duplicate/wrong-timeframe cleanup | `MQL5\Logs\20261207.log`, `changelog.md` | **RUNNING (demo)** - XAUUSD M30, SNIPE, no OVERRIDE, hash `52cb3372828cca11`, Guards 0.00/0.00%, Guard/News OFF, Scalp OFF, log `PatternBot_DemoForward.csv`; no positions/orders |
 | 2026-12-04 17:20 | **Live demo startup check**: terminal is on the demo account with expert trading allowed, but PatternBot never initialized - no new EA CSV, no journal entries, no orders | `changelog.md` | **BLOCKED** - EA not attached to a chart (or attach failed before `OnInit`); demo account itself is ready |
@@ -2948,4 +2950,76 @@ should come from the **Experts** tab and the **Trade/History** tabs; the CSV is 
 |---|---|---|
 | Overnight live check | `changelog.md` | Correct demo-forward instance still attached, no trades, no duplicates |
 | EA / model / features / parity / presets / thresholds | none | unchanged - `52cb3372828cca11` still the only validated model |
+
+---
+
+## 2026-12-08 10:55 - Python bot RSI: H1 + M15 (M15 added, H1 kept)
+
+User request: add an M15 timeframe for the **RSI indicator only**. Bollinger Bands, Parabolic SAR
+and the M30/D1/W1 confirmations stay exactly as before (they are still H1-centric).
+
+| Change | Details |
+|---|---|
+| `main.py` config | added `M15` constant + `TF_NAMES` entry; `RSI_TIMEFRAME = H1` replaced by `RSI_TIMEFRAMES = (H1, M15)` |
+| `Bot.__init__` | `last_rsi_candle` is now a per-timeframe dict, so each TF fires at most once per candle |
+| `Bot.check_rsi` | loops over `RSI_TIMEFRAMES`; marks each fired candle and opens at most **one** entry per loop (H1 evaluated first) |
+| `Bot.welcome` | banner prints both RSI timeframes |
+| RSI decision log | note now prefixed with the TF, e.g. `M15 RSI(14)=...` |
+
+Verification:
+
+- `python -m py_compile main.py` -> OK.
+- Offline smoke test (`Temp\opencode\rsi_m15_smoke.py`) -> PASS: neutral both TFs = no entry;
+  M15-only overbought = one SELL tagged `M15`; same candle does not fire twice; both TFs
+  overbought together = exactly one entry.
+- Live read-only check on XAUUSD: H1 RSI 54.34, M15 RSI 50.49 (both neutral, no signal).
+
+**No MQL5 EA / model / feature / parity / preset / threshold changes** - the demo-forward EA keeps
+`52cb3372828cca11`. This change only affects the standalone Python bot (`main.py`), which is
+separate from the MT5 EA currently running on the demo chart.
+
+**Change summary table:**
+
+| Change | File(s) | Result |
+|---|---|---|
+| RSI multi-timeframe (H1 + M15) | `main.py` | py_compile OK, smoke test PASS, live RSI read OK |
+| MQL5 EA / model / presets | none | unchanged - `52cb3372828cca11` still the only validated model |
+
+---
+
+## 2026-12-08 11:20 - Python bot: RSI confirmed by average high/low levels (M15)
+
+User request: compute the **average high** and **average low** price and use the average high as
+the **up level** and the average low as the **down level**. Chosen usage: an **RSI confirmation
+filter** (per the clarifying question), computed over **M15, last 20 closed bars**.
+
+| Change | Details |
+|---|---|
+| `main.py` config | added `LEVEL_TIMEFRAME = M15` and `LEVEL_CANDLES = 20` |
+| `Bot.avg_levels()` | returns `(down_level, up_level)` = (mean low, mean high) of the last `LEVEL_CANDLES` **closed** M15 bars (`rates[-(N+1):-1]`, forming bar skipped) |
+| `Bot.check_rsi` | after RSI fires, level gate: BUY only when `ask <= down_level`; SELL only when `bid >= up_level`; the level-free RSI still cannot fire without passing |
+| `Bot.log_level_reject` | logs `NO_TRADE` (once per candle per TF) when RSI fired but price is on the wrong side of the level |
+| `Bot.welcome` | banner now states the level confirmation rule |
+| `Bot.__init__` | added `last_level_log` dict keyed by timeframe |
+
+Verification:
+
+- `python -m py_compile main.py` -> OK.
+- Offline smoke test (`Temp\opencode\rsi_m15_smoke.py`) -> `RSI + avg high/low smoke test PASS`:
+  neutral RSI = no entry; M15 overbought + price above up level = SELL tagged `M15`; same candle
+  does not fire twice; M15 overbought + price below up level = `NO_TRADE`, no entry, logged once;
+  M15 oversold + price below down level = BUY; oversold + price above down level = rejected;
+  both TFs fire = exactly one entry.
+- Live read-only check on XAUUSD: M15 avg low (down level) 3774.54, avg high (up level) 3784.94;
+  bid 3777.94 / ask 3778.44 sits inside the band, H1 RSI 54.17 and M15 RSI 50.13 neutral.
+
+**No MQL5 EA / model / feature / parity / preset / threshold changes** - the demo-forward EA keeps
+`52cb3372828cca11`. This only affects the standalone Python bot (`main.py`).
+
+**Change summary table:**
+
+| Change | File(s) | Result |
+|---|---|---|
+| Average high/low level confirmation | `main.py` | py_compile OK, smoke test PASS, live level read OK |
+| MQL5 EA / model / presets | none | unchanged - `52cb3372828cca11` still the only validated model |
 

@@ -20,19 +20,26 @@ WINDOW_MIN = 120
 # Skip the entry if the new candle opened more than this many seconds ago
 MAX_ENTRY_DELAY = 60
 
-M30, H1, D1, W1 = (mt5.TIMEFRAME_M30, mt5.TIMEFRAME_H1,
-                   mt5.TIMEFRAME_D1, mt5.TIMEFRAME_W1)
+M15, M30, H1, D1, W1 = (mt5.TIMEFRAME_M15, mt5.TIMEFRAME_M30, mt5.TIMEFRAME_H1,
+                        mt5.TIMEFRAME_D1, mt5.TIMEFRAME_W1)
 H1_SECONDS = 3600
-TF_NAMES = {M30: "M30", H1: "H1", D1: "D1", W1: "W1"}
+TF_NAMES = {M15: "M15", M30: "M30", H1: "H1", D1: "D1", W1: "W1"}
 
 MIN_CONFIRMS = 2       # how many of M30 / D1 / W1 must confirm (0 = turn them off)
 
 # RSI: absolute signal, no other confirmation needed
-RSI_TIMEFRAME = H1     # timeframe the RSI is read on
+RSI_TIMEFRAMES = (H1, M15)  # timeframes the RSI is read on (each one can trigger)
 RSI_PERIOD = 14
 RSI_OVERBOUGHT = 80    # above this -> SELL immediately
 RSI_OVERSOLD = 20      # below this -> BUY immediately
 RSI_CANDLES = 200      # candles fetched so the RSI matches the chart
+
+# Price levels that confirm the RSI signal:
+#   up level   = average high of the last LEVEL_CANDLES closed candles
+#   down level = average low  of the last LEVEL_CANDLES closed candles
+# BUY only at/below the down level, SELL only at/above the up level.
+LEVEL_TIMEFRAME = M15
+LEVEL_CANDLES = 20     # closed candles used for the averages
 
 # Parabolic SAR: supports the Bollinger signals (market saturation / trend side)
 USE_SAR_FILTER = True  # False = ignore the SAR
@@ -67,7 +74,8 @@ class Bot(BoulingerBands):
         self.setup_info = {}            # values of the last H1 setup that matched
         self.logged_rejects = set()     # (candle_id, direction) already logged as NO_TRADE
         self.rsi = RSI(RSI_PERIOD, RSI_OVERBOUGHT, RSI_OVERSOLD)
-        self.last_rsi_candle = None     # RSI acts once per candle
+        self.last_rsi_candle = {tf: None for tf in RSI_TIMEFRAMES}  # RSI acts once per candle, per timeframe
+        self.last_level_log = {tf: None for tf in RSI_TIMEFRAMES}   # level-reject logged once per candle
         self.sar = ParabolicSAR(SAR_STEP, SAR_MAX)
 
     # ---------- connection ----------
@@ -290,26 +298,81 @@ class Bot(BoulingerBands):
             return None
         return self.sar.state(rates["high"], rates["low"])
 
-    # ---------- RSI: absolute signal, immediate entry ----------
-    def check_rsi(self):
-        rates = self.get_rates(RSI_TIMEFRAME, RSI_CANDLES, start_pos=0)
+    # ---------- average high / low levels (last N closed candles) ----------
+    def avg_levels(self):
+        """Returns (down_level, up_level) = (average low, average high) of the last
+        LEVEL_CANDLES closed candles on LEVEL_TIMEFRAME, or None."""
+        rates = self.get_rates(LEVEL_TIMEFRAME, LEVEL_CANDLES + 2, start_pos=0)
         if rates is None:
+            return None
+        window = rates[-(LEVEL_CANDLES + 1):-1]  # closed bars only, skip the forming one
+        return float(window["low"].mean()), float(window["high"].mean())
+
+    # ---------- RSI: absolute signal, immediate entry (H1 and M15) ----------
+    def check_rsi(self):
+        levels = self.avg_levels()
+        tick = mt5.symbol_info_tick(self.symbol)
+        if levels is None or tick is None:
+            return False
+        down_level, up_level = levels  # down = average low, up = average high
+
+        chosen = None  # (timeframe, direction, value) that passed both RSI and the levels
+        for timeframe in RSI_TIMEFRAMES:
+            rates = self.get_rates(timeframe, RSI_CANDLES, start_pos=0)
+            if rates is None:
+                continue
+
+            value = self.rsi.calculate(rates["close"])  # last close = current price
+            direction = self.rsi.signal(value)
+            candle_id = int(rates[-1]["time"])
+            if direction is None or candle_id == self.last_rsi_candle[timeframe]:
+                continue
+
+            # level confirmation: BUY only at/below average low, SELL only at/above average high
+            price = tick.ask if direction == "BUY" else tick.bid
+            if direction == "BUY" and price > down_level:
+                self.log_level_reject(timeframe, direction, value, price, candle_id,
+                                      down_level, up_level)
+                continue
+            if direction == "SELL" and price < up_level:
+                self.log_level_reject(timeframe, direction, value, price, candle_id,
+                                      down_level, up_level)
+                continue
+
+            self.last_rsi_candle[timeframe] = candle_id  # act once per candle, per timeframe
+            if chosen is None:
+                chosen = (timeframe, direction, value, price)
+
+        if chosen is None:
             return False
 
-        value = self.rsi.calculate(rates["close"])  # last close = current price
-        direction = self.rsi.signal(value)
-        candle_id = int(rates[-1]["time"])
-        if direction is None or candle_id == self.last_rsi_candle:
-            return False
-
-        self.last_rsi_candle = candle_id  # act once per candle
+        timeframe, direction, value, price = chosen
         limit = RSI_OVERSOLD if direction == "BUY" else RSI_OVERBOUGHT
         side = "below" if direction == "BUY" else "above"
+        tf_name = TF_NAMES.get(timeframe, str(timeframe))
+        level_tf = TF_NAMES.get(LEVEL_TIMEFRAME, str(LEVEL_TIMEFRAME))
+        level = down_level if direction == "BUY" else up_level
         self.logger.log("DECISION", symbol=self.symbol, direction=direction,
-                        note=f"RSI({RSI_PERIOD})={value:.1f} is {side} {limit} | "
+                        note=f"{tf_name} RSI({RSI_PERIOD})={value:.1f} is {side} {limit} | "
+                             f"price {price:.2f} is beyond the {level_tf} "
+                             f"{'down' if direction == 'BUY' else 'up'} level {level:.2f} | "
                              f"entering immediately, no other confirmation")
         self.enter(direction)
         return True
+
+    def log_level_reject(self, timeframe, direction, value, price, candle_id,
+                         down_level, up_level):
+        """Log a level rejection once per candle and timeframe."""
+        if candle_id == self.last_level_log[timeframe]:
+            return
+        self.last_level_log[timeframe] = candle_id
+        level = down_level if direction == "BUY" else up_level
+        side = "above" if direction == "BUY" else "below"
+        tf_name = TF_NAMES.get(timeframe, str(timeframe))
+        self.logger.log("NO_TRADE", symbol=self.symbol, direction=direction,
+                        note=f"{tf_name} RSI({RSI_PERIOD})={value:.1f} fired but price "
+                             f"{price:.2f} is {side} the "
+                             f"{'down' if direction == 'BUY' else 'up'} level {level:.2f}")
 
     def enter(self, direction):
         """Send the order, or only log it while ENABLE_TRADING is False."""
@@ -482,9 +545,12 @@ class Bot(BoulingerBands):
               f"(need {MIN_CONFIRMS} of 3)")
         print(f"  Parabolic SAR   : step {self.sar.step}, max {self.sar.maximum}, {tf(SAR_TIMEFRAME)}, "
               f"{'required filter for Bollinger signals' if USE_SAR_FILTER else 'OFF'}")
-        print(f"  RSI             : period {self.rsi.period}, {tf(RSI_TIMEFRAME)}, "
+        rsi_tfs = " / ".join(tf(t) for t in RSI_TIMEFRAMES)
+        print(f"  RSI             : period {self.rsi.period}, {rsi_tfs}, "
               f"BUY below {self.rsi.oversold}, SELL above {self.rsi.overbought}")
-        print("                    absolute signal, immediate entry, no confirmation")
+        print(f"                    confirmed by {tf(LEVEL_TIMEFRAME)} price levels: "
+              f"BUY at/below average low, SELL at/above average high "
+              f"({LEVEL_CANDLES} closed bars)")
         print(thin)
         print("  RULES")
         print(f"  Bollinger signal : evaluated {WINDOW_MIN}-{WINDOW_MAX}s before the {tf(H1)} candle closes,")
