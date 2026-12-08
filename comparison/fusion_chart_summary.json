@@ -1,0 +1,108 @@
+{
+  "kind": "event-level fusion replay with REAL frozen-model chart score (NOT an EA backtest)",
+  "model_hash": "52cb3372828cca11",
+  "chart_timeframes": [
+    "M30",
+    "H1",
+    "D1"
+  ],
+  "chart_bar_rule": "last closed bar strictly before event time; W1 excluded (no votes in tester)",
+  "events_total": 135,
+  "events_with_chart_and_ai": 126,
+  "chart_errors": 0,
+  "weights": {
+    "normal": {
+      "tech": 1.5,
+      "news": 1.0
+    },
+    "high_impact": {
+      "tech": 2.0,
+      "news": 1.0
+    }
+  },
+  "hint_edges": {
+    "buy": 0.1,
+    "sell": -0.1
+  },
+  "baseline_all_events_24h": {
+    "n": 135,
+    "coverage": 0.8222,
+    "accuracy": 0.5045,
+    "auc": 0.5063,
+    "mean_score_up": 0.0156,
+    "mean_score_down": 0.007
+  },
+  "baseline_covered_24h": {
+    "n": 126,
+    "coverage": 0.8175,
+    "accuracy": 0.4854,
+    "auc": 0.4905,
+    "mean_score_up": 0.0167,
+    "mean_score_down": 0.0379
+  },
+  "ai_covered_24h": {
+    "n": 126,
+    "coverage": 1.0,
+    "accuracy": 0.5159,
+    "auc": 0.4197,
+    "mean_score_up": -0.2683,
+    "mean_score_down": -0.2167
+  },
+  "chart_covered_24h": {
+    "n": 126,
+    "coverage": 0.8333,
+    "accuracy": 0.5143,
+    "auc": 0.5199,
+    "mean_score_up": -0.0764,
+    "mean_score_down": -0.0775
+  },
+  "fused_chart_normal_24h": {
+    "n": 126,
+    "coverage": 0.9921,
+    "accuracy": 0.52,
+    "auc": 0.4492,
+    "mean_score_up": -0.1532,
+    "mean_score_down": -0.1332
+  },
+  "fused_chart_high_24h": {
+    "n": 126,
+    "coverage": 0.9921,
+    "accuracy": 0.52,
+    "auc": 0.4598,
+    "mean_score_up": -0.1404,
+    "mean_score_down": -0.1239
+  },
+  "agreement_chart_vs_ai": 0.9841,
+  "agreement_fused_vs_chart": {
+    "normal": 0.9921,
+    "high": 0.9921
+  },
+  "bias_counts": {
+    "chart": {
+      "neutral": 21,
+      "bearish": 105
+    },
+    "fused_normal": {
+      "bearish": 125,
+      "neutral": 1
+    },
+    "fused_high": {
+      "bearish": 125,
+      "neutral": 1
+    }
+  },
+  "hint_counts": {
+    "chart": {
+      "NONE": 103,
+      "SELL": 23
+    },
+    "fused_normal": {
+      "NONE": 17,
+      "SELL": 109
+    },
+    "fused_high": {
+      "NONE": 26,
+      "SELL": 100
+    }
+  }
+}

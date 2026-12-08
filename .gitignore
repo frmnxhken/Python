@@ -1,0 +1,63 @@
+# Secrets / local credentials
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+venv/
+.venv/
+.venv-lora/
+.venv*/
+
+# Local/generated runtime artifacts
+bot.log
+transactions.csv
+*.log
+!requirements.txt
+
+# Generated CSVs (keep explicit evidence CSVs by force-add if needed)
+transactions.csv
+features_dump*.csv
+PatternBot*.csv
+research_colab*.csv
+
+
+# Research/generated data & models (regeneratable / large)
+research/data/
+research/models/
+research/__pycache__/
+research_colab.zip
+adapter/
+results/
+Temp/
+temp/
+tools/
+
+# Local binaries/packages/reports
+*.whl
+*.exe
+*.dll
+*.zip
+*.7z
+*.rar
+ReportTester-*.xlsx
+*.xlsx
+*.xls
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

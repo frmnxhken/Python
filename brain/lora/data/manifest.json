@@ -1,0 +1,23 @@
+{
+  "kind": "research-only LoRA dataset (NOT adopted / NOT an EA backtest)",
+  "source_labels": "C:\\Users\\Wahyudi\\AppData\\Roaming\\MetaQuotes\\Terminal\\D0E8209F77C8CF37AD8BF550E51FF075\\MQL5\\Scripts\\Python\\brain\\data\\news_labels.csv",
+  "source_labels_sha256": "aad2757d787026808d39ddd7971021ba564b1485778ba141eca06e8d274cb054",
+  "prompt_file": "brain/prompts/v1.txt",
+  "prompt_sha256": "92897511ad6d2787168714665dc511eb074fdaca7bfaf715b9af96a1786bd068",
+  "prompt_version": "v1",
+  "horizon": "24h",
+  "score_scale": 0.005,
+  "train_frac": 0.7,
+  "actual_in_prompt": false,
+  "leakage_warning": "actual was BLANKED to match pre-release inference",
+  "rows": {
+    "train": 313,
+    "eval": 135
+  },
+  "train_last_time": 1786113000,
+  "eval_first_time": 1786464000,
+  "files": {
+    "train": "C:\\Users\\Wahyudi\\AppData\\Roaming\\MetaQuotes\\Terminal\\D0E8209F77C8CF37AD8BF550E51FF075\\MQL5\\Scripts\\Python\\brain\\lora\\data\\train.jsonl",
+    "eval": "C:\\Users\\Wahyudi\\AppData\\Roaming\\MetaQuotes\\Terminal\\D0E8209F77C8CF37AD8BF550E51FF075\\MQL5\\Scripts\\Python\\brain\\lora\\data\\eval.jsonl"
+  }
+}

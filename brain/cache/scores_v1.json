@@ -1,0 +1,4452 @@
+{
+ "1767372300|USD|S&P Global Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 7971,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Manufacturing PMI below forecast suggests weaker global demand, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1767632400|USD|ISM Manufacturing PMI": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2541,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Manufacturing PMI below forecast weakens USD, gold down.",
+  "score": 0.5
+ },
+ "1767632400|USD|ISM Manufacturing Prices Paid": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2536,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1767717900|USD|S&P Global Services PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2547,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Service sector activity cooled below forecast, USD softer, gold up.",
+  "score": 0.3
+ },
+ "1767798900|USD|ADP Nonfarm Employment Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2583,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ADP jobs increase stronger than forecast, USD gains, gold up.",
+  "score": 0.7
+ },
+ "1767805200|USD|ISM Non-Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2589,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher PMI indicates stronger business activity, USD strengthens, gold up.",
+  "score": 0.5
+ },
+ "1767805200|USD|ISM Non-Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2588,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ISM Non-Manufacturing Prices Paid lower than forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1767805200|USD|JOLTS Job Openings": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2675,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Job openings fell below forecast, indicating a weaker labor market, which typically weakens the USD and pushes gold up.",
+  "score": 0.5
+ },
+ "1767807000|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2670,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Crude oil stocks fell more than expected, which is a weaker economic indicator, leading to a weaker USD and gold down.",
+  "score": -0.5
+ },
+ "1767886200|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2592,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer initial jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1767972600|USD|Average Hourly Earnings m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2566,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher earnings growth signals stronger demand, USD supportive, gold up.",
+  "score": 0.5
+ },
+ "1767972600|USD|Nonfarm Payrolls": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2617,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Jobless claims fell, indicating a stronger labor market, which weakens the USD and pushes gold up.",
+  "score": 0.5
+ },
+ "1767972600|USD|Unemployment Rate": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 3692,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower unemployment rate signals a stronger labour market, USD weaker, gold up.",
+  "score": 0.7
+ },
+ "1768248000|USD|10-Year Note Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2541,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower yield auction rate weakens USD, gold up.",
+  "score": 0.2
+ },
+ "1768318200|USD|CPI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2564,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1768318200|USD|CPI m/m": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2553,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1768318200|USD|CPI y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2566,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI unchanged from forecast, USD stable, gold slightly up.",
+  "score": 0.5
+ },
+ "1768318200|USD|Core CPI m/m": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2550,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1768318200|USD|Core CPI n.s.a. m/m": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2541,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1768323600|USD|New Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2585,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "New home sales missed, but slightly lower than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1768334400|USD|30-Year Bond Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2532,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher bond yield expectations lift USD, gold down.",
+  "score": 0.2
+ },
+ "1768404600|USD|Core Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2559,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core retail sales missed expectations, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1768404600|USD|PPI m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.5,
+  "latency_ms": 2573,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Small inflation beat, marginal USD support, gold slightly down.",
+  "score": -0.3
+ },
+ "1768404600|USD|Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2552,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer spending missed, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1768411800|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2627,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1768491000|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2630,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer initial jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1768491000|USD|Philadelphia Fed Manufacturing Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2573,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Philadelphia Fed Manufacturing Index beat forecast, stronger economy, gold up.",
+  "score": 0.5
+ },
+ "1769095800|USD|GDP Sales q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2551,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP sales growth missed, USD weaker, gold up.",
+  "score": 0.2
+ },
+ "1769095800|USD|GDP q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2555,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP growth beat forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1769095800|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2612,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1769101200|USD|Core PCE Price Index m/m": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2550,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1769101200|USD|Core PCE Price Index y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2676,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index was slightly lower than forecast, suggesting weaker inflation, which typically weakens the USD and gold.",
+  "score": 0.5
+ },
+ "1769108400|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2574,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1769441400|USD|Durable Goods Orders m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2613,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Large upside surprise in durable goods orders, growth fears, gold slightly up.",
+  "score": 0.5
+ },
+ "1769533200|USD|CB Consumer Confidence Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2543,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer confidence index lower than forecast, USD weaker, gold up.",
+  "score": 0.3
+ },
+ "1769621400|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2609,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Crude oil stocks fell below forecast, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1769634000|USD|Fed Interest Rate Decision": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2479,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1769635800|USD|FOMC Press Conference": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2529,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1769700600|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2602,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1769787000|USD|PPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2550,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "PPI m/m beat forecast, USD stronger, gold up.",
+  "score": 0.3
+ },
+ "1769791500|USD|MNI Chicago Business Barometer": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2538,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Business sentiment improved, USD stronger, gold slightly up.",
+  "score": 0.5
+ },
+ "1770050700|USD|S&P Global Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2604,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "PMI above forecast indicates stronger manufacturing activity, USD stronger, gold up.",
+  "score": 0.4
+ },
+ "1770051600|USD|ISM Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2592,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher PMI indicates stronger manufacturing activity, USD strengthens, gold up.",
+  "score": 0.5
+ },
+ "1770051600|USD|ISM Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2590,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by manufacturers signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1770218100|USD|ADP Nonfarm Employment Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2585,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ADP jobs increase less than forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1770223500|USD|S&P Global Services PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2588,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Service sector activity improved, USD slightly weaker, gold slightly up.",
+  "score": 0.2
+ },
+ "1770224400|USD|ISM Non-Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2579,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher PMI suggests stronger economic activity, USD gains, gold slightly up.",
+  "score": 0.5
+ },
+ "1770224400|USD|ISM Non-Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2619,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by businesses signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1770226200|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2609,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Crude oil stocks fell more than expected, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1770305400|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2575,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1770310800|USD|JOLTS Job Openings": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2683,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Job openings fell below forecast, indicating a weaker labor market, which typically weakens the USD and pushes gold up.",
+  "score": 0.5
+ },
+ "1770737400|USD|Core Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2541,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core retail sales missed expectations, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1770737400|USD|Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2549,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Retail sales missed expectations, USD weaker, gold up.",
+  "score": 0.4
+ },
+ "1770823800|USD|Average Hourly Earnings m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2570,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher earnings growth signals stronger demand, USD supportive, gold slightly up.",
+  "score": 0.5
+ },
+ "1770823800|USD|Nonfarm Payrolls": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.9,
+  "latency_ms": 2547,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Strong jobs beat lifts USD and yields, gold down.",
+  "score": -0.8
+ },
+ "1770823800|USD|Unemployment Rate": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2552,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower unemployment rate weakens USD, gold up.",
+  "score": 0.5
+ },
+ "1770831000|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2609,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD stronger, gold down.",
+  "score": -0.7
+ },
+ "1770840000|USD|10-Year Note Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2613,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower yield auction rate suggests weaker market sentiment, USD weaker, gold up.",
+  "score": 0.2
+ },
+ "1770910200|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2597,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1770915600|USD|Existing Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2576,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Existing home sales missed expectations, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1770926400|USD|30-Year Bond Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2613,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower yield on 30-year bonds suggests weaker USD, gold up.",
+  "score": 0.3
+ },
+ "1770996600|USD|CPI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2550,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI higher than forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1770996600|USD|CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2595,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI in line with forecast, USD stable, gold slightly up.",
+  "score": 0.5
+ },
+ "1770996600|USD|CPI y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2572,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI slightly lower than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1770996600|USD|Core CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2566,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI m/m beat forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1770996600|USD|Core CPI n.s.a. m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2564,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI slightly higher than forecast, USD softer, gold up.",
+  "score": 0.6
+ },
+ "1771428600|USD|Durable Goods Orders m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2597,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Large downside miss in durable goods orders, growth fears, gold slightly down.",
+  "score": -0.5
+ },
+ "1771515000|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2616,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer initial jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.4
+ },
+ "1771515000|USD|Philadelphia Fed Manufacturing Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2555,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Philadelphia Fed Manufacturing Index above forecast, USD stronger, gold up.",
+  "score": 0.7
+ },
+ "1771527600|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2574,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Crude oil stocks fell below forecast, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1771601400|USD|Core PCE Price Index m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2573,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index beat forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1771601400|USD|Core PCE Price Index y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2575,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index higher than forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1771601400|USD|GDP Sales q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2558,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP sales growth missed, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1771601400|USD|GDP q/q": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2715,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP growth beat is positive for USD, but lower than forecast, suggesting weaker growth, gold expected to go down.",
+  "score": -0.7
+ },
+ "1771606800|USD|New Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2801,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "New home sales missed the forecast, which is a small surprise, but the actual value is slightly higher, suggesting a weaker market. This could lead to a slight USD weakness and gold appreciation.",
+  "score": 0.4
+ },
+ "1771952400|USD|CB Consumer Confidence Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2545,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer confidence index higher than forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1772040600|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2604,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1772119800|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2602,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1772206200|USD|PPI m/m": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2560,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1772210700|USD|MNI Chicago Business Barometer": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2569,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Business sentiment improved, USD stronger, gold slightly up.",
+  "score": 0.5
+ },
+ "1772469900|USD|S&P Global Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2610,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Manufacturing PMI below forecast suggests weaker economic activity, USD weaker, gold up.",
+  "score": 0.4
+ },
+ "1772470800|USD|ISM Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2550,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ISM Manufacturing PMI beat forecast, USD stronger, gold up.",
+  "score": 0.4
+ },
+ "1772470800|USD|ISM Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2576,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by manufacturers signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1772637300|USD|ADP Nonfarm Employment Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2645,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ADP jobs increase is a positive for the US economy, USD strengthens, gold expected to go up.",
+  "score": 0.5
+ },
+ "1772642700|USD|S&P Global Services PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2566,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Service sector activity cooled, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1772643600|USD|ISM Non-Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2603,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher PMI indicates stronger business activity, USD strengthens, gold up.",
+  "score": 0.5
+ },
+ "1772643600|USD|ISM Non-Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2629,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ISM Non-Manufacturing Prices Paid lower than forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1772645400|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2595,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1772724600|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2590,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1772811000|USD|Average Hourly Earnings m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2581,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher earnings growth signals stronger demand, USD supportive, gold slightly up.",
+  "score": 0.5
+ },
+ "1772811000|USD|Core Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2620,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core retail sales missed expectations, suggesting weaker consumer spending, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1772811000|USD|Nonfarm Payrolls": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2567,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Strong jobs beat lifts USD and yields, gold down.",
+  "score": -0.7
+ },
+ "1772811000|USD|Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2551,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer spending missed, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1772811000|USD|Unemployment Rate": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2640,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher unemployment rate signals a stronger labour market, which weakens the USD and pushes gold up.",
+  "score": 0.7
+ },
+ "1773158400|USD|Existing Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2656,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Existing home sales missed the forecast, indicating a weaker market, which typically weakens the USD and pushes gold up.",
+  "score": 0.5
+ },
+ "1773239400|USD|CPI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2572,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1773239400|USD|CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2573,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI in line with forecast, USD stable, gold slightly up.",
+  "score": 0.5
+ },
+ "1773239400|USD|CPI y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2543,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI slightly lower than forecast, USD softer, gold up.",
+  "score": 0.4
+ },
+ "1773239400|USD|Core CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2586,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI m/m stayed steady, slightly below forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1773239400|USD|Core CPI n.s.a. m/m": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2547,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1773246600|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2602,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1773255600|USD|10-Year Note Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2570,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower yield auction rate suggests weaker market sentiment, USD weaker, gold up.",
+  "score": 0.2
+ },
+ "1773325800|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2584,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer claims signal a weaker labour market, USD up, gold down.",
+  "score": -0.5
+ },
+ "1773342000|USD|30-Year Bond Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2571,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher bond yield expectations lift USD, gold down.",
+  "score": 0.5
+ },
+ "1773412200|USD|Core PCE Price Index m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2643,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index m/m was slightly lower than forecast, suggesting inflation pressures easing, USD supportive, gold slightly up.",
+  "score": 0.5
+ },
+ "1773412200|USD|Core PCE Price Index y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2564,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index higher than forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1773412200|USD|Durable Goods Orders m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2582,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Large downside miss in durable goods orders, growth fears, gold slightly down.",
+  "score": -0.5
+ },
+ "1773412200|USD|GDP Sales q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2569,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP sales missed, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1773412200|USD|GDP q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2563,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP growth beat forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1773417600|USD|JOLTS Job Openings": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2558,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Job openings missed, weaker labor market, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1773844200|USD|PPI m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2568,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Moderate miss in inflation data, USD weaker, gold slightly down.",
+  "score": -0.3
+ },
+ "1773851400|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2603,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1773864000|USD|Fed Interest Rate Decision": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2475,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1773865800|USD|FOMC Press Conference": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2570,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1773930600|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2618,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1773930600|USD|Philadelphia Fed Manufacturing Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2630,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Manufacturing index above forecast suggests stronger economic activity, USD gains, gold up.",
+  "score": 0.5
+ },
+ "1773936000|USD|New Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2604,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "New home sales missed, but slightly lower than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1774121400|USD|Fed Chair Powell Speech": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2517,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1774456200|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2587,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD stronger, gold up.",
+  "score": 0.3
+ },
+ "1774535400|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2591,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1774888200|USD|Fed Chair Powell Speech": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2584,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1774971900|USD|MNI Chicago Business Barometer": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2576,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Business sentiment index fell below expectations, USD weaker, gold down.",
+  "score": 0.5
+ },
+ "1774972800|USD|CB Consumer Confidence Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2600,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher consumer confidence index suggests stronger economic sentiment, USD gains, gold slightly up.",
+  "score": 0.5
+ },
+ "1774972800|USD|JOLTS Job Openings": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2664,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Job openings fell below forecast, suggesting a weaker labor market, which typically weakens the USD and pushes gold up.",
+  "score": 0.4
+ },
+ "1775052900|USD|ADP Nonfarm Employment Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2593,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ADP jobs number missed, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1775053800|USD|Core Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2558,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core retail sales missed expectations, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1775053800|USD|Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2536,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer spending exceeded expectations, USD stronger, gold slightly up.",
+  "score": 0.5
+ },
+ "1775058300|USD|S&P Global Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2622,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Manufacturing PMI above forecast suggests stronger economic activity, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1775059200|USD|ISM Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2575,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher manufacturing PMI suggests stronger economic activity, USD gains, gold slightly up.",
+  "score": 0.5
+ },
+ "1775059200|USD|ISM Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2577,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by manufacturers signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1775061000|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2586,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1775140200|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2607,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1775226600|USD|Average Hourly Earnings m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2550,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher earnings growth weakens USD, gold up.",
+  "score": 0.5
+ },
+ "1775226600|USD|Nonfarm Payrolls": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2559,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Strong jobs beat lifts USD and yields, gold down.",
+  "score": -0.7
+ },
+ "1775226600|USD|Unemployment Rate": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2575,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower unemployment rate signals a stronger labour market, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1775231100|USD|S&P Global Services PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2556,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Service sector activity cooled below expectations, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1775232000|USD|ISM Non-Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2580,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher PMI suggests stronger business activity, USD gains, gold slightly up.",
+  "score": 0.5
+ },
+ "1775232000|USD|ISM Non-Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2614,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by businesses signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1775572200|USD|Durable Goods Orders m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2588,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Negative surprise in Durable Goods Orders, weaker growth fears, gold slightly down.",
+  "score": -0.4
+ },
+ "1775665800|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2568,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1775674800|USD|10-Year Note Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2589,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower yield auction rate suggests weaker market sentiment, USD weaker, gold up.",
+  "score": 0.3
+ },
+ "1775745000|USD|Core PCE Price Index m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2624,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index m/m stayed steady, no significant impact on USD or gold.",
+  "score": 0.5
+ },
+ "1775745000|USD|Core PCE Price Index y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2590,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index beat forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1775745000|USD|GDP Sales q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2565,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP sales missed, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1775745000|USD|GDP q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2582,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP growth beat forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1775745000|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2577,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1775761200|USD|30-Year Bond Auction": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.5,
+  "latency_ms": 2538,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher bond yield strengthens USD, gold expected to go DOWN.",
+  "score": -0.2
+ },
+ "1775831400|USD|CPI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2552,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1775831400|USD|CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2540,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI slightly higher than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1775831400|USD|CPI y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2536,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1775831400|USD|Core CPI m/m": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2573,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1775831400|USD|Core CPI n.s.a. m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2571,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI slightly lower than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1776096000|USD|Existing Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2629,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Existing home sales missed the forecast, suggesting a weaker market, which typically pushes gold higher.",
+  "score": 0.5
+ },
+ "1776177000|USD|PPI m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2594,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Moderate miss in inflation data, USD weaker, gold slightly down.",
+  "score": -0.4
+ },
+ "1776270600|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2584,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1776349800|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2619,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1776349800|USD|Philadelphia Fed Manufacturing Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2613,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Manufacturing index above forecast suggests stronger economic activity, USD strengthens, gold up.",
+  "score": 0.7
+ },
+ "1776781800|USD|Core Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2577,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core retail sales missed expectations, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1776781800|USD|Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2562,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer spending exceeded expectations, USD stronger, gold slightly up.",
+  "score": 0.5
+ },
+ "1776875400|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2607,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1776954600|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2592,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1777392000|USD|CB Consumer Confidence Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2578,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer confidence index higher than forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1777473000|USD|Durable Goods Orders m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2565,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Positive Durable Goods Orders beat strengthens USD, gold up.",
+  "score": 0.6
+ },
+ "1777480200|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2619,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change below forecast, USD weaker, gold down.",
+  "score": -0.7
+ },
+ "1777492800|USD|Fed Interest Rate Decision": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2478,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1777494600|USD|FOMC Press Conference": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2549,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1777559400|USD|Core PCE Price Index m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2714,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index m/m beat forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1777559400|USD|Core PCE Price Index y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2598,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1777559400|USD|GDP Sales q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2556,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP sales growth missed, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1777559400|USD|GDP q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2577,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP growth beat forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1777559400|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2580,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1777563900|USD|MNI Chicago Business Barometer": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2715,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Business sentiment index fell below 50, indicating a weaker economy, which typically weakens the USD and pushes gold up.",
+  "score": 0.5
+ },
+ "1777650300|USD|S&P Global Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2593,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "PMI above forecast indicates stronger manufacturing activity, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1777651200|USD|ISM Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2623,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ISM Manufacturing PMI above forecast suggests stronger manufacturing activity, USD stronger, gold up.",
+  "score": 0.2
+ },
+ "1777651200|USD|ISM Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2585,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by manufacturers signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1777995900|USD|S&P Global Services PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2560,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Service sector activity improved, USD gains, gold slightly up.",
+  "score": 0.5
+ },
+ "1777996800|USD|ISM Non-Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2618,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ISM Non-Manufacturing PMI beat forecast, USD stronger, gold up.",
+  "score": 0.4
+ },
+ "1777996800|USD|ISM Non-Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2612,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ISM Non-Manufacturing Prices Paid higher than forecast, USD stronger, gold up.",
+  "score": 0.3
+ },
+ "1777996800|USD|JOLTS Job Openings": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2581,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Job openings missed, weaker labor market, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1777996800|USD|New Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2771,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "New home sales missed the forecast, which is a small surprise, but the actual value is slightly below the forecast, suggesting a mild USD weakness and gold going up.",
+  "score": 0.4
+ },
+ "1778076900|USD|ADP Nonfarm Employment Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2592,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ADP jobs increase stronger than forecast, USD stronger, gold up.",
+  "score": 0.7
+ },
+ "1778085000|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2604,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1778164200|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2608,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1778250600|USD|Average Hourly Earnings m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2550,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Average hourly earnings missed, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1778250600|USD|Nonfarm Payrolls": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2542,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Strong jobs beat lifts USD and yields, gold down.",
+  "score": -0.6
+ },
+ "1778250600|USD|Unemployment Rate": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2550,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1778515200|USD|Existing Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2656,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Existing home sales missed the forecast, indicating a weaker market, which typically weakens the USD and pushes gold up.",
+  "score": 0.5
+ },
+ "1778596200|USD|CPI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2558,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1778596200|USD|CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2566,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI m/m cooler than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1778596200|USD|CPI y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2578,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1778596200|USD|Core CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2581,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI cooler than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1778596200|USD|Core CPI n.s.a. m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2601,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI slightly higher than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1778612400|USD|10-Year Note Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2585,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower yield auction rate suggests weaker market sentiment, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1778682600|USD|PPI m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2634,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Unexpected large increase in PPI, USD gains, gold down.",
+  "score": -0.5
+ },
+ "1778689800|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2574,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change below forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1778698800|USD|30-Year Bond Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2595,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower yield on 30-year bonds suggests weaker USD, gold up.",
+  "score": 0.3
+ },
+ "1778769000|USD|Core Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2558,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core retail sales missed expectations, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1778769000|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2568,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1778769000|USD|Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2557,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer spending missed, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1779294600|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2580,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change below forecast, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1779373800|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2599,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1779373800|USD|Philadelphia Fed Manufacturing Index": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2529,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Manufacturing index below forecast weakens USD and gold.",
+  "score": -0.7
+ },
+ "1779811200|USD|CB Consumer Confidence Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2537,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer confidence index higher than forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1779978600|USD|Core PCE Price Index m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2849,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index m/m was exactly as forecast, indicating no significant impact on the market. However, the market typically reacts to unexpected data, so the gold price is expected to remain stable.",
+  "score": 0.5
+ },
+ "1779978600|USD|Core PCE Price Index y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2597,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1779978600|USD|Durable Goods Orders m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2586,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Large upside surprise in durable goods orders, growth fears, gold down.",
+  "score": -0.5
+ },
+ "1779978600|USD|GDP Sales q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2568,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP sales growth beat forecast, USD stronger, gold up.",
+  "score": 0.3
+ },
+ "1779978600|USD|GDP q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2577,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP growth beat forecast, USD stronger, gold up.",
+  "score": 0.4
+ },
+ "1779978600|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2595,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1779984000|USD|New Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2670,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "New home sales missed the forecast, suggesting a weaker housing market, which typically weakens the USD and gold.",
+  "score": 0.5
+ },
+ "1779991200|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2600,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change below forecast, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1780069500|USD|MNI Chicago Business Barometer": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2587,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Business optimism index higher than forecast, USD stronger, gold up.",
+  "score": 0.7
+ },
+ "1780281000|USD|Fed Chair Powell Speech": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2546,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1780328700|USD|S&P Global Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2610,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Manufacturing PMI above forecast suggests stronger economic activity, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1780329600|USD|ISM Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2600,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher PMI indicates stronger manufacturing activity, USD strengthens, gold up.",
+  "score": 0.5
+ },
+ "1780329600|USD|ISM Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2686,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by manufacturers signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1780416000|USD|JOLTS Job Openings": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2676,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Job openings unexpectedly increased, suggesting a stronger labor market, which typically weakens the USD and pushes gold up.",
+  "score": 0.5
+ },
+ "1780496100|USD|ADP Nonfarm Employment Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2572,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ADP jobs increase, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1780501500|USD|S&P Global Services PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2611,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Service sector activity cooled, weaker than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1780502400|USD|ISM Non-Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2566,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher PMI indicates stronger business activity, USD strengthens, gold up.",
+  "score": 0.5
+ },
+ "1780502400|USD|ISM Non-Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2576,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by businesses signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1780504200|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2591,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Crude oil stocks fell more than expected, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1780583400|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2569,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1780669800|USD|Average Hourly Earnings m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2565,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher earnings growth signals stronger demand, USD supportive, gold up.",
+  "score": 0.5
+ },
+ "1780669800|USD|Nonfarm Payrolls": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2546,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Strong jobs beat lifts USD and yields, gold down.",
+  "score": -0.7
+ },
+ "1780669800|USD|Unemployment Rate": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2563,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher unemployment weakens USD, gold up.",
+  "score": 0.5
+ },
+ "1781020800|USD|Existing Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2643,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Existing home sales missed the forecast, suggesting a weaker market, which typically pushes gold higher.",
+  "score": 0.5
+ },
+ "1781101800|USD|CPI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2580,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1781101800|USD|CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2603,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI in line with forecast, USD stable, gold slightly up.",
+  "score": 0.5
+ },
+ "1781101800|USD|CPI y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2554,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1781101800|USD|Core CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2600,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI m/m is cooler than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1781101800|USD|Core CPI n.s.a. m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2547,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI slightly lower than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1781109000|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2617,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change below forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1781118000|USD|10-Year Note Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2604,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower yield auction rate suggests weaker market sentiment, USD weaker, gold up.",
+  "score": 0.2
+ },
+ "1781188200|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2583,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1781188200|USD|PPI m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2578,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Moderate miss in inflation data, USD weaker, gold slightly down.",
+  "score": -0.4
+ },
+ "1781204400|USD|30-Year Bond Auction": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2580,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower yield on 30-year bonds suggests weaker USD, gold down.",
+  "score": 0.2
+ },
+ "1781706600|USD|Core Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2542,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core retail sales missed expectations, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1781706600|USD|Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2563,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer spending missed, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1781713800|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2586,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change below forecast, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1781726400|USD|Fed Interest Rate Decision": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2501,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1781728200|USD|FOMC Press Conference": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2563,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1781793000|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2616,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1781793000|USD|Philadelphia Fed Manufacturing Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.9,
+  "latency_ms": 2601,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Philadelphia Fed Manufacturing Index above forecast indicates stronger economic activity, USD strengthens, gold up.",
+  "score": 0.8
+ },
+ "1782316800|USD|New Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2670,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "New home sales missed, but slightly lower than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1782318600|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2589,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change below forecast, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1782397800|USD|Core PCE Price Index m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2598,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index missed, inflation expectations weaker, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1782397800|USD|Core PCE Price Index y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2586,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1782397800|USD|Durable Goods Orders m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2597,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Large downside miss in durable goods orders, growth fears, gold slightly down.",
+  "score": -0.5
+ },
+ "1782397800|USD|GDP Sales q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2585,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP sales growth beat forecast, USD stronger, gold up.",
+  "score": 0.4
+ },
+ "1782397800|USD|GDP q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2560,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP growth beat forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1782397800|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2601,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1782834300|USD|MNI Chicago Business Barometer": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2560,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Business sentiment index fell, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1782835200|USD|CB Consumer Confidence Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2575,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer confidence index lower than forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1782835200|USD|JOLTS Job Openings": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2596,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Job openings missed, weaker labor market, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1782915300|USD|ADP Nonfarm Employment Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2583,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer job openings signal a weaker labour market, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1782920700|USD|S&P Global Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2588,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "PMI above forecast suggests stronger manufacturing activity, USD stronger, gold up.",
+  "score": 0.4
+ },
+ "1782921600|USD|ISM Manufacturing PMI": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2608,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Manufacturing PMI below forecast weakens USD, gold down.",
+  "score": 0.5
+ },
+ "1782921600|USD|ISM Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2610,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by manufacturers signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1782923400|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2607,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Crude oil stocks fell less than expected, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1783002600|USD|Average Hourly Earnings m/m": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2579,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1783002600|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2621,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1783002600|USD|Nonfarm Payrolls": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2542,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Strong jobs beat lifts USD and yields, gold down.",
+  "score": -0.7
+ },
+ "1783002600|USD|Unemployment Rate": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2556,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower unemployment rate weakens USD, gold up.",
+  "score": 0.7
+ },
+ "1783352700|USD|S&P Global Services PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2560,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Service sector activity improved, USD gains, gold slightly up.",
+  "score": 0.5
+ },
+ "1783353600|USD|ISM Non-Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2621,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ISM Non-Manufacturing PMI beat forecast, USD stronger, gold up.",
+  "score": 0.2
+ },
+ "1783353600|USD|ISM Non-Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2609,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ISM Non-Manufacturing Prices Paid lower than forecast, USD weaker, gold up.",
+  "score": 0.4
+ },
+ "1783528200|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2615,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1783537200|USD|10-Year Note Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2569,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower yield curve suggests weaker USD, gold expected to rise.",
+  "score": 0.3
+ },
+ "1783607400|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2622,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1783612800|USD|Existing Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2614,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Existing home sales missed the forecast, suggesting a weaker market, which typically pushes gold higher.",
+  "score": 0.5
+ },
+ "1783623600|USD|30-Year Bond Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2601,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower yield on 30-year bonds suggests weaker USD, gold up.",
+  "score": 0.3
+ },
+ "1784039400|USD|CPI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2590,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI slightly lower than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1784039400|USD|CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2601,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer price index fell less than expected, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1784039400|USD|CPI y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2563,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI lower than forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1784039400|USD|Core CPI m/m": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2558,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1784039400|USD|Core CPI n.s.a. m/m": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2557,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1784125800|USD|PPI m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2596,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Negative PPI m/m beat weakens USD, gold down.",
+  "score": -0.5
+ },
+ "1784133000|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2630,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change below forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1784212200|USD|Core Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2549,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core retail sales missed expectations, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1784212200|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2664,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1784212200|USD|Philadelphia Fed Manufacturing Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2606,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher manufacturing index signals stronger economic activity, USD strengthens, gold up.",
+  "score": 0.7
+ },
+ "1784212200|USD|Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2550,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer spending missed, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1784737800|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2609,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1784817000|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2647,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer initial jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1784908800|USD|New Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2619,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "New home sales missed, but slightly higher than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1785162600|USD|Durable Goods Orders m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2648,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Positive surprise in durable goods orders, suggesting stronger economic growth, which could boost USD and gold.",
+  "score": 0.5
+ },
+ "1785254400|USD|CB Consumer Confidence Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2573,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer confidence index higher than forecast, USD stronger, gold up.",
+  "score": 0.3
+ },
+ "1785342600|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2593,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change below forecast, USD weaker, gold down.",
+  "score": -0.7
+ },
+ "1785355200|USD|Fed Interest Rate Decision": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2451,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1785357000|USD|FOMC Press Conference": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2561,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1785421800|USD|Core PCE Price Index m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2599,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index m/m beat forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1785421800|USD|Core PCE Price Index y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2583,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index cooler than forecast, USD softer, gold up.",
+  "score": 0.6
+ },
+ "1785421800|USD|GDP Sales q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2535,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP sales growth beat forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1785421800|USD|GDP q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2526,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP growth missed, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1785421800|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2589,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1785512700|USD|MNI Chicago Business Barometer": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2565,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Business sentiment improved, USD stronger, gold slightly up.",
+  "score": 0.5
+ },
+ "1785771900|USD|S&P Global Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2602,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "PMI below forecast suggests weaker manufacturing sector, USD weaker, gold up.",
+  "score": 0.4
+ },
+ "1785772800|USD|ISM Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2568,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher PMI indicates stronger manufacturing activity, USD strengthens, gold up.",
+  "score": 0.5
+ },
+ "1785772800|USD|ISM Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2586,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ISM Manufacturing Prices Paid lower than forecast, USD weaker, gold up.",
+  "score": 0.4
+ },
+ "1785859200|USD|JOLTS Job Openings": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2559,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Job openings missed, weaker labor market, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1785939300|USD|ADP Nonfarm Employment Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2602,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer job openings signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.7
+ },
+ "1785944700|USD|S&P Global Services PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2543,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Service sector activity improved above forecast, USD gains, gold slightly up.",
+  "score": 0.5
+ },
+ "1785945600|USD|ISM Non-Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2612,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ISM Non-Manufacturing PMI above forecast, USD stronger, gold up.",
+  "score": 0.4
+ },
+ "1785945600|USD|ISM Non-Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2597,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by businesses signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1785947400|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2618,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1786026600|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2582,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "More claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1786113000|USD|Average Hourly Earnings m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2556,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower earnings growth missed, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1786113000|USD|Nonfarm Payrolls": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2548,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Strong jobs beat lifts USD and yields, gold down.",
+  "score": -0.7
+ },
+ "1786113000|USD|Unemployment Rate": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2554,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower unemployment rate weakens USD, gold up.",
+  "score": 0.7
+ },
+ "1786464000|USD|Existing Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2713,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Existing home sales missed the forecast, which is a small surprise, but the USD is expected to weaken, pushing gold up.",
+  "score": 0.3
+ },
+ "1786545000|USD|CPI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2596,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI slightly higher than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1786545000|USD|CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2610,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI m/m above forecast indicates inflation is rising, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1786545000|USD|CPI y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2672,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI lower than forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1786545000|USD|Core CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 3049,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI m/m forecasted to be 0.200000, but actual was also 0.200000. This is a small surprise, but the forecast was not provided, so the confidence is low.",
+  "score": 0.5
+ },
+ "1786545000|USD|Core CPI n.s.a. m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2573,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI slightly lower than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1786552200|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2588,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1786561200|USD|10-Year Note Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2604,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower auction yield rate suggests weaker market sentiment, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1786631400|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2617,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1786631400|USD|PPI m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2590,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Small inflation beat, marginal USD support, gold slightly down.",
+  "score": -0.4
+ },
+ "1786647600|USD|30-Year Bond Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2613,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower yield on 30-year bonds suggests weaker USD, gold up.",
+  "score": 0.4
+ },
+ "1786717800|USD|Core Retail Sales m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2575,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core retail sales missed expectations, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1786717800|USD|Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2545,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer spending missed, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1787157000|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2658,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1787236200|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2636,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1787236200|USD|Philadelphia Fed Manufacturing Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2603,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Manufacturing index above forecast suggests stronger economic activity, USD gains, gold up.",
+  "score": 0.5
+ },
+ "1787673600|USD|CB Consumer Confidence Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2544,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer confidence index lower than forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1787673600|USD|New Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2622,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "New home sales missed, but slightly lower than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1787754600|USD|Core PCE Price Index m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2587,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index m/m beat forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1787754600|USD|Core PCE Price Index y/y": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2550,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1787754600|USD|Durable Goods Orders m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2604,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Large upside surprise in durable goods orders, growth fears, gold slightly up.",
+  "score": 0.5
+ },
+ "1787754600|USD|GDP Sales q/q": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2614,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1787754600|USD|GDP q/q": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2560,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1787761800|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2592,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1787841000|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2588,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1788191100|USD|MNI Chicago Business Barometer": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2581,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Business sentiment index higher than forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1788277500|USD|S&P Global Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2673,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Manufacturing PMI beat forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1788278400|USD|ISM Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2604,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher PMI suggests stronger manufacturing activity, USD gains, gold slightly up.",
+  "score": 0.5
+ },
+ "1788278400|USD|ISM Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2568,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ISM Manufacturing Prices Paid higher than forecast, USD stronger, gold up.",
+  "score": 0.2
+ },
+ "1788278400|USD|JOLTS Job Openings": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2586,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Job openings missed, weaker labor market, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1788358500|USD|ADP Nonfarm Employment Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2542,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ADP jobs missed, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1788366600|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2623,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Crude oil stocks fell more than expected, which is a negative for the US dollar and gold.",
+  "score": 0.5
+ },
+ "1788445800|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2652,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1788450300|USD|S&P Global Services PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2613,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Service sector strength above forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1788451200|USD|ISM Non-Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2595,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher PMI indicates stronger business activity, USD strengthens, gold up.",
+  "score": 0.5
+ },
+ "1788451200|USD|ISM Non-Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2577,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by businesses signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1788532200|USD|Average Hourly Earnings m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2599,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher earnings growth signals stronger demand, USD supportive, gold up.",
+  "score": 0.5
+ },
+ "1788532200|USD|Nonfarm Payrolls": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2661,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Strong jobs beat lifts USD and yields, gold up.",
+  "score": 0.7
+ },
+ "1788532200|USD|Unemployment Rate": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2556,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1788980400|USD|10-Year Note Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2601,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower yield on 10-year note auction suggests weaker USD, gold up.",
+  "score": 0.5
+ },
+ "1789050600|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2614,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1789050600|USD|PPI m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2562,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Small upside surprise in PPI m/m, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1789056000|USD|Existing Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2602,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Existing home sales missed the forecast, suggesting a weaker market, which typically pushes gold higher.",
+  "score": 0.5
+ },
+ "1789063200|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2595,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1789066800|USD|30-Year Bond Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2544,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher bond yield expectations lift USD, gold down.",
+  "score": 0.5
+ },
+ "1789137000|USD|CPI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2550,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1789137000|USD|CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2564,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer price index up slightly, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1789137000|USD|CPI y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2557,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI cooler than forecast, USD softer, gold up.",
+  "score": 0.6
+ },
+ "1789137000|USD|Core CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2581,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI slightly higher than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1789137000|USD|Core CPI n.s.a. m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2547,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI slightly higher than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1789569000|USD|Core Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2588,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core retail sales missed expectations, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1789569000|USD|Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2533,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer spending exceeded expectations, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1789576200|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2583,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change below forecast, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1789588800|USD|Fed Interest Rate Decision": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2577,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher interest rates strengthen USD, gold expected to go up.",
+  "score": 0.5
+ },
+ "1789590600|USD|FOMC Press Conference": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2534,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1789655400|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2618,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1789655400|USD|Philadelphia Fed Manufacturing Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2589,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Manufacturing index below forecast suggests weaker economic activity, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1790181000|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2589,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1790260200|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2608,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1790265600|USD|New Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2597,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "New home sales missed, but slightly higher than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1790346600|USD|Durable Goods Orders m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2583,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Large downside miss in durable goods orders, growth fears, gold slightly down.",
+  "score": -0.5
+ },
+ "1790697600|USD|CB Consumer Confidence Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2561,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer confidence index lower than forecast, USD weaker, gold up.",
+  "score": 0.3
+ },
+ "1790697600|USD|JOLTS Job Openings": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2678,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Job openings fell below forecast, indicating a weaker labor market, which typically weakens the USD and pushes gold up.",
+  "score": 0.5
+ },
+ "1790777700|USD|ADP Nonfarm Employment Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.9,
+  "latency_ms": 2603,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ADP jobs increase above forecast, USD stronger, gold up.",
+  "score": 0.8
+ },
+ "1790778600|USD|Core PCE Price Index m/m": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2565,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1790778600|USD|Core PCE Price Index y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 3092,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index y/y forecasted at 3.300000, but actual at 3.000000, indicating a slight decrease. This suggests a weaker inflation environment, which typically supports the USD and gold.",
+  "score": 0.5
+ },
+ "1790778600|USD|GDP Sales q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2546,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP sales growth exceeded forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1790778600|USD|GDP q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2558,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP growth beat forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1790783100|USD|MNI Chicago Business Barometer": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2575,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Business optimism index higher than forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1790785800|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2609,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD stronger, gold down.",
+  "score": -0.6
+ },
+ "1790865000|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2603,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1790869500|USD|S&P Global Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2645,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Manufacturing PMI above forecast suggests stronger global demand, USD gains, gold slightly up.",
+  "score": 0.5
+ },
+ "1790870400|USD|ISM Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2571,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher PMI suggests stronger manufacturing activity, USD gains, gold slightly up.",
+  "score": 0.5
+ },
+ "1790870400|USD|ISM Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2590,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by manufacturers signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1790951400|USD|Average Hourly Earnings m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2546,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower earnings growth missed, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1790951400|USD|Nonfarm Payrolls": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2539,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Strong jobs beat lifts USD and yields, gold down.",
+  "score": -0.7
+ },
+ "1790951400|USD|Unemployment Rate": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2515,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher unemployment weakens USD, gold up.",
+  "score": 0.7
+ },
+ "1791215100|USD|S&P Global Services PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2553,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Service sector strength above forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1791216000|USD|ISM Non-Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2599,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ISM Non-Manufacturing PMI beat forecast, USD stronger, gold up.",
+  "score": 0.4
+ },
+ "1791216000|USD|ISM Non-Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2605,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by businesses signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1791390600|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2681,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Crude oil stocks fell more than expected, which is a weaker economic indicator, leading to a weaker USD and gold down.",
+  "score": -0.5
+ },
+ "1791399600|USD|10-Year Note Auction": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2557,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower auction yield rate suggests weaker market sentiment, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1791469800|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2562,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1791486000|USD|30-Year Bond Auction": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2738,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher bond yields are typically negative for gold, and the auction's outcome is expected to impact the US Treasury market, which could influence gold prices.",
+  "score": 0.5
+ },
+ "1791907200|USD|Existing Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2625,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Existing home sales missed the forecast, suggesting a weaker housing market, which typically weakens the USD and gold.",
+  "score": 0.5
+ },
+ "1791988200|USD|CPI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2552,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1791988200|USD|CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2579,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI slightly higher than forecast, USD softer, gold up.",
+  "score": 0.6
+ },
+ "1791988200|USD|CPI y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2545,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1791988200|USD|Core CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2586,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI m/m beat forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1791988200|USD|Core CPI n.s.a. m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2596,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI slightly higher than forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1792074600|USD|Core Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2533,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core retail sales missed expectations, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1792074600|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2612,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1792074600|USD|PPI m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2590,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Unexpected upside in PPI m/m, USD gains, gold down.",
+  "score": -0.5
+ },
+ "1792074600|USD|Philadelphia Fed Manufacturing Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2540,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Manufacturing index below forecast weakens USD, gold up.",
+  "score": 0.5
+ },
+ "1792074600|USD|Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2530,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer spending missed, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1792087200|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2597,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD weaker, gold down.",
+  "score": -0.6
+ },
+ "1792600200|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2594,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Crude oil stocks fell less than expected, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1792679400|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2631,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1793111400|USD|Durable Goods Orders m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2573,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Large upside surprise in durable goods orders, growth fears, gold slightly up.",
+  "score": 0.5
+ },
+ "1793116800|USD|CB Consumer Confidence Index": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2571,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher consumer confidence index above forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1793116800|USD|New Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2820,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "New home sales missed the forecast, which is a small surprise, but the actual value is slightly lower than the forecast, suggesting a weaker market. This could lead to a slight USD weakness and gold appreciation.",
+  "score": 0.4
+ },
+ "1793205000|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2585,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change below forecast, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1793217600|USD|Fed Interest Rate Decision": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2490,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1793219400|USD|FOMC Press Conference": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2576,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1793284200|USD|Core PCE Price Index m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2584,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index beat forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1793284200|USD|Core PCE Price Index y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2571,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core PCE price index higher than forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1793284200|USD|GDP Sales q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2572,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP sales growth missed, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1793284200|USD|GDP q/q": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2680,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "GDP growth beat forecast, USD stronger, gold up.",
+  "score": 0.6
+ },
+ "1793284200|USD|Initial Jobless Claims": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2609,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Fewer jobless claims signal a weaker labour market, USD weaker, gold down.",
+  "score": -0.5
+ },
+ "1793375100|USD|MNI Chicago Business Barometer": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2586,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Business sentiment index lower than forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1793638800|USD|ISM Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2580,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher PMI indicates stronger manufacturing activity, USD strengthens, gold up.",
+  "score": 0.5
+ },
+ "1793638800|USD|ISM Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2633,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by manufacturers signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1793725200|USD|JOLTS Job Openings": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2575,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Job openings missed, weaker labor market, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1793805300|USD|ADP Nonfarm Employment Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2568,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ADP jobs number missed, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1793810700|USD|S&P Global Services PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2592,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Services PMI above forecast suggests stronger economic activity, USD stronger, gold up.",
+  "score": 0.3
+ },
+ "1793811600|USD|ISM Non-Manufacturing PMI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2589,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "ISM Non-Manufacturing PMI beat forecast, USD stronger, gold up.",
+  "score": 0.4
+ },
+ "1793811600|USD|ISM Non-Manufacturing Prices Paid": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2629,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher prices paid by businesses signal inflationary pressures, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1793813400|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2595,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change below forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1793892600|USD|Initial Jobless Claims": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2569,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1793979000|USD|Average Hourly Earnings m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2592,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Higher earnings growth signals stronger economic activity, USD strengthens, gold up.",
+  "score": 0.6
+ },
+ "1793979000|USD|Nonfarm Payrolls": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2556,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Strong jobs beat lifts USD and yields, gold up.",
+  "score": 0.7
+ },
+ "1793979000|USD|Unemployment Rate": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.85,
+  "latency_ms": 2555,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Lower unemployment rate weakens USD, gold up.",
+  "score": 0.7
+ },
+ "1794324600|USD|CPI": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2562,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI cooler than forecast, USD softer, gold up.",
+  "score": 0.6
+ },
+ "1794324600|USD|CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2603,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer price index m/m beat forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1794324600|USD|CPI y/y": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.8,
+  "latency_ms": 2554,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "CPI higher than forecast, USD stronger, gold up.",
+  "score": 0.5
+ },
+ "1794324600|USD|Core CPI m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2626,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI m/m beat forecast, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1794324600|USD|Core CPI n.s.a. m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2529,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core CPI missed lower, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1794340800|USD|10-Year Note Auction": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2573,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1794497400|USD|Initial Jobless Claims": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2578,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1794502800|USD|Existing Home Sales": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2828,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Existing home sales missed the forecast, which is a small surprise, but the actual value is lower than expected, suggesting a weaker market sentiment. This could lead to a slight increase in gold prices.",
+  "score": 0.5
+ },
+ "1794510000|USD|EIA Crude Oil Stocks Change": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2596,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "EIA crude oil stocks change above forecast, USD weaker, gold up.",
+  "score": 0.5
+ },
+ "1794513600|USD|30-Year Bond Auction": {
+  "bias": "neutral",
+  "cached": false,
+  "confidence": 0.0,
+  "latency_ms": 2538,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "No numeric surprise provided; cannot score tone from fields alone.",
+  "score": 0.0
+ },
+ "1794583800|USD|PPI m/m": {
+  "bias": "gold_down",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2561,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Small inflation beat, marginal USD support, gold slightly down.",
+  "score": -0.5
+ },
+ "1794929400|USD|Core Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2572,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Core retail sales missed expectations, USD softer, gold up.",
+  "score": 0.5
+ },
+ "1794929400|USD|Retail Sales m/m": {
+  "bias": "gold_up",
+  "cached": false,
+  "confidence": 0.7,
+  "latency_ms": 2535,
+  "model": "qwen2.5:1.5b",
+  "prompt_version": "v1",
+  "rationale": "Consumer spending missed, USD softer, gold up.",
+  "score": 0.5
+ }
+}

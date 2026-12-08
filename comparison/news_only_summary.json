@@ -1,0 +1,51 @@
+{
+  "kind": "event-level news-only research (NOT an EA backtest / no equity curve)",
+  "events_total": 135,
+  "events_with_pre_event_article": 130,
+  "events_scored": 126,
+  "lookback_hours": 72,
+  "max_articles": 2,
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "prompt_version": "article_v1",
+  "baseline_on_all_events_24h": {
+    "n": 135,
+    "coverage": 0.8222,
+    "accuracy": 0.5045,
+    "auc": 0.5063,
+    "mean_score_up": 0.0156,
+    "mean_score_down": 0.007
+  },
+  "baseline_on_covered_24h": {
+    "n": 126,
+    "coverage": 0.8175,
+    "accuracy": 0.4854,
+    "auc": 0.4905,
+    "mean_score_up": 0.0167,
+    "mean_score_down": 0.0379
+  },
+  "ai_gateway_on_covered_24h": {
+    "n": 126,
+    "coverage": 1.0,
+    "accuracy": 0.5159,
+    "auc": 0.4197,
+    "mean_score_up": -0.2683,
+    "mean_score_down": -0.2167
+  },
+  "directional_agreement_on_covered": {
+    "n": 126,
+    "same": 48,
+    "rate": 0.381
+  },
+  "mean_ai_confidence": 0.7405,
+  "ai_bias_counts": {
+    "bullish": 0,
+    "bearish": 125,
+    "neutral": 1
+  },
+  "baseline_bias_counts": {
+    "bullish": 57,
+    "bearish": 54,
+    "neutral": 24
+  },
+  "rank_corr_proxy_auc_ai_vs_baseline_labels": null
+}

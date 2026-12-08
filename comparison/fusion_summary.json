@@ -1,0 +1,92 @@
+{
+  "kind": "event-level fusion replay (NOT an EA backtest / no equity curve)",
+  "technical_side": "PROXY = deterministic news score; no per-event chart probabilities in corpus",
+  "events_total": 135,
+  "events_scored": 126,
+  "weights": {
+    "normal": {
+      "tech": 1.5,
+      "news": 1.0
+    },
+    "high_impact": {
+      "tech": 2.0,
+      "news": 1.0
+    }
+  },
+  "hint_edges": {
+    "buy": 0.1,
+    "sell": -0.1
+  },
+  "baseline_all_events_24h": {
+    "n": 135,
+    "coverage": 0.8222,
+    "accuracy": 0.5045,
+    "auc": 0.5063,
+    "mean_score_up": 0.0156,
+    "mean_score_down": 0.007
+  },
+  "baseline_covered_24h": {
+    "n": 126,
+    "coverage": 0.8175,
+    "accuracy": 0.4854,
+    "auc": 0.4905,
+    "mean_score_up": 0.0167,
+    "mean_score_down": 0.0379
+  },
+  "ai_covered_24h": {
+    "n": 126,
+    "coverage": 1.0,
+    "accuracy": 0.5159,
+    "auc": 0.4197,
+    "mean_score_up": -0.2683,
+    "mean_score_down": -0.2167
+  },
+  "fused_normal_covered_24h": {
+    "n": 126,
+    "coverage": 0.9444,
+    "accuracy": 0.5042,
+    "auc": 0.4664,
+    "mean_score_up": -0.0973,
+    "mean_score_down": -0.0639
+  },
+  "fused_high_covered_24h": {
+    "n": 126,
+    "coverage": 0.9206,
+    "accuracy": 0.5172,
+    "auc": 0.4711,
+    "mean_score_up": -0.0783,
+    "mean_score_down": -0.047
+  },
+  "agreement_with_baseline": {
+    "normal": 0.7937,
+    "high": 0.8175
+  },
+  "agreement_with_ai": {
+    "normal": 0.5873,
+    "high": 0.5635
+  },
+  "fused_bias_counts": {
+    "normal": {
+      "bearish": 67,
+      "bullish": 52,
+      "neutral": 7
+    },
+    "high": {
+      "bearish": 64,
+      "bullish": 52,
+      "neutral": 10
+    }
+  },
+  "hint_counts": {
+    "normal": {
+      "SELL": 51,
+      "BUY": 49,
+      "NONE": 26
+    },
+    "high": {
+      "SELL": 50,
+      "BUY": 52,
+      "NONE": 24
+    }
+  }
+}

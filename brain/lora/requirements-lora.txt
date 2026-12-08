@@ -1,0 +1,15 @@
+# Separate ML environment ONLY. Do NOT install into the stdlib-only runtime venv.
+# Verified target: Windows + RTX 5050 Laptop (8 GB, sm_120), Python 3.12.
+#
+# Install PyTorch first from the official index (CUDA 12.8/13 builds support
+# Blackwell sm_120); pick the matching wheel for your driver/CUDA:
+#   pip install --index-url https://download.pytorch.org/whl/cu128 torch torchvision
+# Then:
+#   pip install -r brain/lora/requirements-lora.txt
+torch>=2.6
+transformers>=4.49
+peft>=0.14
+accelerate>=1.3
+bitsandbytes>=0.45
+datasets>=3.2
+safetensors>=0.5

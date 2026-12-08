@@ -1,0 +1,43 @@
+{
+  "kind": "event-level research (NOT an EA backtest / no equity curve)",
+  "status": "EXPERIMENTAL - not adopted, not promoted",
+  "base": "Qwen/Qwen2.5-1.5B-Instruct",
+  "n_events": 135,
+  "checkpoint_status": {
+    "step": 120,
+    "epoch": 3.0,
+    "updated": "2026-11-26 13:41:20",
+    "status": "COMPLETE",
+    "checkpoint": null
+  },
+  "results": {
+    "lora": {
+      "4h": {
+        "n": 135,
+        "coverage": 1.0,
+        "accuracy": 0.5037,
+        "auc": 0.5
+      },
+      "24h": {
+        "n": 135,
+        "coverage": 1.0,
+        "accuracy": 0.5259,
+        "auc": 0.5
+      }
+    },
+    "heuristic": {
+      "4h": {
+        "n": 135,
+        "coverage": 0.8222,
+        "accuracy": 0.5766,
+        "auc": 0.5751
+      },
+      "24h": {
+        "n": 135,
+        "coverage": 0.8222,
+        "accuracy": 0.5045,
+        "auc": 0.5063
+      }
+    }
+  }
+}

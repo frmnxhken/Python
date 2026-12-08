@@ -1,0 +1,91 @@
+{
+  "kind": "event-level comparison (no AI equity curve; demo forward only)",
+  "holdout_events": 135,
+  "holdout_source": "brain\\lora\\data\\eval.jsonl",
+  "ai_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "ai_checkpoint": {
+    "step": 120,
+    "epoch": 3.0,
+    "updated": "2026-11-26 13:41:20",
+    "status": "COMPLETE",
+    "checkpoint": null
+  },
+  "ai_distinct_scores": [
+    -1.0
+  ],
+  "bridge_decisions_used": 135,
+  "bridge_scores_matching_kaggle": 135,
+  "decision_rule": {
+    "f": "0.5 + 0.5*0.8*score",
+    "buy_if_f_above": 0.55,
+    "sell_if_f_below": 0.45
+  },
+  "baseline_PatternBot_heuristic": {
+    "4h_coverage": 0.8222,
+    "4h_n_signals": 111,
+    "4h_n_buy": 57,
+    "4h_n_sell": 54,
+    "4h_correct": 0.5766,
+    "4h_auc": 0.5751,
+    "4h_sum_signed_ret_pct": 8.4012,
+    "4h_mean_signed_ret_pct": 0.0622,
+    "24h_coverage": 0.8222,
+    "24h_n_signals": 111,
+    "24h_n_buy": 57,
+    "24h_n_sell": 54,
+    "24h_correct": 0.5045,
+    "24h_auc": 0.5063,
+    "24h_sum_signed_ret_pct": -2.8953,
+    "24h_mean_signed_ret_pct": -0.0214
+  },
+  "ai_Kaggle_LoRA": {
+    "4h_coverage": 1.0,
+    "4h_n_signals": 135,
+    "4h_n_buy": 0,
+    "4h_n_sell": 135,
+    "4h_correct": 0.5037,
+    "4h_auc": 0.5,
+    "4h_sum_signed_ret_pct": 16.1985,
+    "4h_mean_signed_ret_pct": 0.12,
+    "24h_coverage": 1.0,
+    "24h_n_signals": 135,
+    "24h_n_buy": 0,
+    "24h_n_sell": 135,
+    "24h_correct": 0.5259,
+    "24h_auc": 0.5,
+    "24h_sum_signed_ret_pct": 12.3797,
+    "24h_mean_signed_ret_pct": 0.0917
+  },
+  "same_direction_decisions": 54,
+  "different_direction_decisions": 81,
+  "kaggle_report_metrics": {
+    "lora": {
+      "4h": {
+        "n": 135,
+        "coverage": 1.0,
+        "accuracy": 0.5037,
+        "auc": 0.5
+      },
+      "24h": {
+        "n": 135,
+        "coverage": 1.0,
+        "accuracy": 0.5259,
+        "auc": 0.5
+      }
+    },
+    "heuristic": {
+      "4h": {
+        "n": 135,
+        "coverage": 0.8222,
+        "accuracy": 0.5766,
+        "auc": 0.5751
+      },
+      "24h": {
+        "n": 135,
+        "coverage": 0.8222,
+        "accuracy": 0.5045,
+        "auc": 0.5063
+      }
+    }
+  }
+}
