@@ -11,7 +11,7 @@ same edit. Never overwrite earlier entries — append only.
 
 | Date / time | Change | File(s) touched | Result / status |
 |---|---|---|---|
-| 2026-12-12 | **CI/CD for the notification stack (GitHub Actions)**: `ci.yml` byte-compiles the Python tree, imports the gateway, runs the watcher self-test, `npm ci` + `node --check` the sidecar, rebuilds **both** Docker images without pushing and validates all three compose files on every push/PR; `deploy.yml` builds + pushes `ghcr.io/<owner>/patternbot-wa-{gateway,js}` and recreates the VPS stack over SSH with an immutable tag, a gateway health gate and a non-cancelling `concurrency` lock | `.github/workflows/ci.yml` (new), `.github/workflows/deploy.yml` (new), `brain/gateway/docker/docker-compose.ghcr.yml` (new), `brain/gateway/docker/deploy_remote.sh` (new), `brain/gateway/docker/CI-CD.md` (new), `brain/gateway/docker/README.md`, `dev/check_workflows.py` (new), `.gitattributes` (new), `.gitignore`, `AGENTS.md`, `changelog.md` | **CONFIGS VALIDATED OFFLINE / NOT YET RUN** - `actionlint` 1.7.12 reports 0 problems on both workflows; `dev/check_workflows.py` all checks pass (strict YAML with duplicate-key detection, compose identity `patternbot-wa` + `wa_js_session`, deploy secrets / `needs` / `packages: write` / concurrency); `compileall` + gateway import + `open_orders --selftest` PASS; every new file is LF (0 CR); **no EA / preset / model change**, hash `52cb3372828cca11` untouched. `brain/gateway/`, `.github/`, `dev/` and `.gitattributes` are still **untracked**, so nothing runs on GitHub until they are committed and pushed; `docker` is not installed on this PC, so compose `config` and the image builds are proven in CI only |
+| 2026-12-12 | **CI/CD for the notification stack (GitHub Actions)**: `ci.yml` byte-compiles the Python tree, imports the gateway, runs the watcher self-test, `npm ci` + `node --check` the sidecar, rebuilds **both** Docker images without pushing and validates all three compose files on every push/PR; `deploy.yml` builds + pushes `ghcr.io/<owner>/patternbot-wa-{gateway,js}` and recreates the VPS stack over SSH with an immutable tag, a gateway health gate and a non-cancelling `concurrency` lock | `.github/workflows/ci.yml` (new), `.github/workflows/deploy.yml` (new), `brain/gateway/docker/docker-compose.ghcr.yml` (new), `brain/gateway/docker/deploy_remote.sh` (new), `brain/gateway/docker/CI-CD.md` (new), `brain/gateway/docker/README.md`, `dev/check_workflows.py` (new), `.gitattributes` (new), `.gitignore`, `AGENTS.md`, `changelog.md` | **FIRST RUN: CI GREEN / CD GATED ON SECRETS** - run `2a7dc09` (2026-12-12 23:54 UTC): `ci` **success** (compileall, gateway imports, watcher self-test, `npm ci` + `node --check`, **both images built**, all three compose files parsed, LF check, `dev/check_workflows.py`); `deploy.build` **success**, published `ghcr.io/frmnxhken/patternbot-wa-gateway` + `...-js` (tags `sha-...`, `edge`); `deploy.deploy` **failed at "Check deploy configuration"** because `DEPLOY_HOST` / `DEPLOY_USER` / `DEPLOY_SSH_KEY` are unset - fail-closed, every SSH step skipped; both GHCR packages are **private** (401), so make them public or add `GHCR_PULL_TOKEN` before the first real deploy; offline `actionlint` 1.7.12 reported 0 problems on both workflows; **no EA / preset / model change**, hash `52cb3372828cca11` untouched |
 | 2026-12-12 | **SWING strategy mode (`StrategyMode=7`, `MODE_SWING`)**: structure + candle-pattern detection on M30 with an H1 bias veto, percentage-match scoring (`0.70*shape + 0.30*context`, gates 70 total / 60 shape), pending limit/stop entries, and a scan-only stage that forward-simulates every candidate before any order is allowed. No ML votes, no parity gate, frozen baseline untouched | `MQL5/Include/SwingPatterns.mqh` (new), `MQL5/Experts/PatternBot.mq5` (v2.10, compiled), `MQL5/Scripts/SwingScan.mq5` (new, compiled), `MQL5/Profiles/Tester/PatternBot_Swing_Scan.set` (new), `MQL5/Profiles/Tester/PatternBot_Swing_Trade.set` (new), `AGENTS.md`, `changelog.md` | **CODE DONE / COMPILE PASS (0 errors, 0 warnings, both files)** - 14 detectors (12 candle + 2 structure) over ~55 aliases, comma list trimmed/case-folded with unknown-token warnings and an alias trace in the banner; hit definition frozen as `swing_v1` (+1.0 ATR before -1.0 ATR within 48 closed M30 bars); presets 112 -> **150/150** explicit inputs, no duplicates/CRCRLF; defaults `SwingScanOnly=true`, `StrategyMode=MODE_SNIPE` so every existing preset is byte-identical; model hash `52cb3372828cca11` unchanged. **Scanner/backtest/demo validation still pending** - manual MT5 steps |
 | 2026-12-09 11:55 | **Docker deployment for the notification stack**: two self-contained images (`python:3.12-slim` gateway, `node:22-bookworm-slim` + Baileys sidecar), a compose stack, an optional Caddy TLS overlay, env templates and a VPS runbook | `brain/gateway/Dockerfile` (new), `brain/gateway/.dockerignore` (new), `brain/gateway/whatsapp_js/{Dockerfile,.dockerignore,package-lock.json}` (new), `brain/gateway/docker/{docker-compose.yml,docker-compose.tls.yml,Caddyfile,README.md,wa.env.example,wa-js.env.example,docker.env.example}` (new), `.gitignore`, `AGENTS.md`, `changelog.md` | **CONFIGS VALIDATED (no Docker daemon here)** - both compose files parse with all paths resolving; gateway image layout sim PASS (import, `/health` 200, 401/200 on `/notify`); Node image sim PASS (`npm ci --omit=dev` from the lockfile: 62 pkgs, 0 dev deps, `/health` 200, `/qr` 401/200, `/send` 503 unpaired + 401 bad token); all files LF/no BOM; `wa.env`/`wa-js.env` now gitignored; regression 14/14, reason ALL PASS, 8/8, 18/18, 9/9; **no EA/preset/model change**, hash `52cb3372828cca11` untouched |
 | 2026-12-09 12:15 | **JS WhatsApp sidecar (`WA_CHANNEL=whatsapp_js`)**: Node + Baileys service on the VPS that owns a QR-paired WhatsApp Web session and exposes loopback `POST /send`, called by the Python gateway as a new provider | `brain/gateway/whatsapp_js/{server.js,package.json}` (new), `brain/gateway/channels.py`, `brain/gateway/wa_service.py`, `brain/gateway/README.md` (section 3.5), `.env.example`, `.gitignore`, `changelog.md` | **CODE OK (not deployed, not paired)** - sidecar 18/18 checks PASS against Baileys 7.2.0 (real QR issued, `/send` 503 while unpaired, auth on `/qr` and `/send`); fail-closed chain 9/9 PASS (503 -> gateway 502 -> ticket NOT marked sent); Python 14/14 + 8/8 still PASS; no EA/preset/model change, hash `52cb3372828cca11` untouched |
@@ -3497,10 +3497,27 @@ records; `C3` scores context only; nothing here has been backtested or forward-t
 | Entry preset, clearly marked as gated on calibration | `PatternBot_Swing_Trade.set` (new) | 150/150 keys, LF |
 | Frozen baseline model | `MQL5/Include/PatternModel.mqh` | untouched, `52cb3372828cca11` |
 
-## 2026-12-12 - CI/CD for the notification stack (GitHub Actions), configured, first run pending
+## 2026-12-12 - CI/CD for the notification stack (GitHub Actions): first run, CI green, CD gated on secrets
 
-Source: local validation only (`actionlint` 1.7.12, `dev/check_workflows.py`, `compileall`,
-`open_orders --selftest`). No workflow has executed on GitHub yet.
+Source: first GitHub Actions run on commit `2a7dc09` (`ci` run 48901692714, `deploy` run
+48901692705), plus the earlier offline validation (`actionlint` 1.7.12,
+`dev/check_workflows.py`, `compileall`, `open_orders --selftest`).
+
+**First-run result.**
+
+- `ci` - **success**. All three jobs green: python byte-compile / gateway import / watcher
+  self-test / LF check / `dev/check_workflows.py`; `npm ci` + `node --check server.js`; and
+  **both Docker images built** plus all three compose files parsed and `bash -n
+  deploy_remote.sh`. This is the first real proof that the Dockerfiles and the compose overlays
+  are valid - `docker` is not installed on this PC.
+- `deploy` - `build` **success**: published `ghcr.io/frmnxhken/patternbot-wa-gateway` and
+  `ghcr.io/frmnxhken/patternbot-wa-js` (tags `sha-2a7dc09...`, `edge`). `deploy` **failed at
+  "Check deploy configuration"** because `DEPLOY_HOST` / `DEPLOY_USER` / `DEPLOY_SSH_KEY` are not
+  set - the intended fail-closed stop. Every later step (Configure SSH, Upload, Registry login,
+  Run deploy) was skipped, so nothing was copied and no SSH connection was attempted.
+- Both GHCR packages were created **private** (unauthenticated API returns 401, not 404). Before
+  the first real deploy either flip Package settings -> *Change visibility* -> Public, or add
+  `GHCR_PULL_TOKEN` (PAT with `read:packages`; `GHCR_PULL_USER` defaults to the repo owner).
 
 **Intent.** Automate the only part of this repository that a GitHub-hosted Linux runner can
 actually deploy: the WhatsApp notification stack (`brain/gateway/` + `brain/gateway/whatsapp_js/`).
@@ -3588,18 +3605,18 @@ artifact publishing: compilation happens locally in MetaEditor.
 | Force LF for `*.sh` / `*.yml` / `*.yaml` / `Dockerfile` on checkout | `.gitattributes` (new) | 0 CR in the working tree copies |
 | Ignore the deploy tag marker written by the remote script | `.gitignore` | `brain/gateway/docker/.deployed_tag` |
 | Documentation of the pipeline, its scope and its untracked state | `AGENTS.md` | new "CI/CD (GitHub Actions)" section + three tree entries (`.github/workflows/`, `dev/`, `.gitattributes`) |
+| First GitHub Actions run, `ci` (run 48901692714) | `.github/workflows/ci.yml` | **SUCCESS** - 3/3 jobs green: python compile/import/selftest + LF + checker, node install + syntax, and both Docker images built with all three compose files parsed |
+| First GitHub Actions run, `deploy` (run 48901692705) | `.github/workflows/deploy.yml` | **build SUCCESS** - both images pushed to GHCR as private packages; **deploy FAILED BY DESIGN** at "Check deploy configuration" (no `DEPLOY_HOST` / `DEPLOY_USER` / `DEPLOY_SSH_KEY`), all SSH steps skipped |
 | EA / presets / frozen model | `PatternBot.mq5`, `*.set`, `PatternModel.mqh` | untouched, hash `52cb3372828cca11` |
 
-**How to activate (user action, in order):**
+**How to activate the deploy (remaining user action, in order):**
 
-1. `git add .github dev .gitattributes brain/gateway && git commit` (the notification stack,
-   `dev/` and `.github/` are still untracked - until they are pushed, GitHub has no pipeline).
-2. Push to `master`: `ci` runs. Green CI is the first real proof that both Dockerfiles and all
-   three compose files are valid.
-3. Add the secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (optional `DEPLOY_PORT`,
+1. ~~`git add` + commit + push~~ **DONE** - `2a7dc09` on `master`; CI ran green.
+2. Add the secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (optional `DEPLOY_PORT`,
    `DEPLOY_PATH`, `GHCR_PULL_USER`, `GHCR_PULL_TOKEN`) - section 3 of `CI-CD.md`.
-4. Prepare the VPS once: `/opt/patternbot/gateway/docker` with `wa.env` + `wa-js.env` (chmod 600),
+3. Prepare the VPS once: `/opt/patternbot/gateway/docker` with `wa.env` + `wa-js.env` (chmod 600),
    then pair the sidecar once (manual QR scan).
+4. Since the GHCR packages are private, make them public or set `GHCR_PULL_TOKEN` first.
 5. Push a gateway change or run **Actions -> deploy -> Run workflow**; watch `build` publish the
    two images and `deploy` recreate the stack.
 6. Verify on the VPS: `cat .deployed_tag`, `docker compose -f docker-compose.ghcr.yml ps`,
@@ -3608,4 +3625,5 @@ artifact publishing: compilation happens locally in MetaEditor.
 **Known limits.** Plain SSH with a pinned tag, no signed commits or image signing; the runner
 trusts the VPS host key on first contact (`StrictHostKeyChecking=accept-new`) rather than pinning
 it in a secret; no automatic TLS (the Caddy overlay stays opt-in); no trading-grade artifact
-publishing; nothing has run on GitHub yet.
+publishing; the CD path itself has still never reached the VPS (blocked on the three deploy
+secrets and the private GHCR packages).

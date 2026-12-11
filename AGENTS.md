@@ -450,7 +450,7 @@ VOID runs) and never fires in the Strategy Tester. So notifications live entirel
 
 ---
 
-## CI/CD (GitHub Actions) — 2026-12-12, configured, first run pending
+## CI/CD (GitHub Actions) — 2026-12-12, first run executed (CI green, CD gated on secrets)
 
 Two workflows in `.github/workflows/` cover the **notification stack only** — the only part of
 this repo that a Linux runner can deploy:
@@ -477,10 +477,16 @@ Required secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`; optional `DEPL
 deploy job uses `environment: production`, so an approval gate can be added without editing the
 workflow. Full runbook: `brain/gateway/docker/CI-CD.md`.
 
-**State:** workflows written and validated offline — `actionlint` 1.7.12 reports 0 problems and
-`dev/check_workflows.py` passes locally. Nothing has run on GitHub yet. **`brain/gateway/`,
-`dev/`, `.github/` and `.gitattributes` are still untracked**, so the pipeline does not exist for
-GitHub until they are committed and pushed.
+**State (first run `2a7dc09`, 2026-12-12 23:54 UTC):** CI is **green** — python compile/import/
+selftest, `npm ci` + `node --check`, **both Docker images built**, all three compose files parsed,
+LF check and `dev/check_workflows.py` all passed. The deploy workflow ran too: the `build` job
+published `ghcr.io/frmnxhken/patternbot-wa-gateway` and `...-js` successfully, and the `deploy`
+job stopped at its **Check deploy configuration** step because `DEPLOY_HOST`, `DEPLOY_USER` and
+`DEPLOY_SSH_KEY` do not exist yet — the designed fail-closed behaviour, no image pull or SSH
+attempt was made. Both GHCR packages were created **private** (unauthenticated API returns 401),
+so either set Package settings → *Change visibility* → Public, or add `GHCR_PULL_TOKEN`
+(+ optional `GHCR_PULL_USER`) before the first real deploy. All of `brain/gateway/`, `dev/`,
+`.github/` and `.gitattributes` are now committed and pushed, so the pipeline exists on GitHub.
 
 ---
 
