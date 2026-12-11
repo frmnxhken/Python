@@ -1,0 +1,134 @@
+name: ci
+
+# Runs on every push and PR. Nothing is deployed here - this only proves the
+# Python tree, the Node sidecar and both Dockerfiles still build.
+#
+# The MQL5 side (PatternBot.mq5, presets, model) lives outside this repository
+# and needs MetaEditor + MT5, so it is not covered by CI.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+
+jobs:
+  python:
+    name: python compile + smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # MetaTrader5 is Windows-only and these modules are stdlib-only, so there
+      # is deliberately no `pip install -r requirements.txt` here.
+      - name: Byte-compile every tracked module
+        run: |
+          python -m compileall -q -f \
+            brain comparison research \
+            main.py Indicators.py Logger.py
+
+      - name: Gateway imports (stdlib only)
+        run: |
+          python -c "import brain.gateway.wa_service, brain.gateway.channels, brain.gateway.messages"
+          python -m brain.gateway.wa_service --help > /dev/null
+
+      - name: Notification watcher self-test (no MT5 needed)
+        run: |
+          python -m brain.notify.open_orders --selftest \
+            --log "$RUNNER_TEMP/absent.csv" \
+            --state "$RUNNER_TEMP/state.json"
+
+      - name: LF line endings in shell and workflow files
+        run: |
+          set -euo pipefail
+          if git ls-files -z '*.sh' '*.yml' '*.yaml' | xargs -0 -r grep -lU $'\r'; then
+            echo "::error::CRLF line endings found in the files above - bash on the VPS will fail"
+            exit 1
+          fi
+
+      # Catches the one thing GitHub reports only at runtime: a duplicated YAML
+      # key (for example two `push:` blocks), plus deploy-file drift.
+      - name: Validate workflows and deploy files
+        run: |
+          python -m pip install --quiet --disable-pip-version-check pyyaml
+          python dev/check_workflows.py
+
+  node:
+    name: wa-js sidecar
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: brain/gateway/whatsapp_js
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: brain/gateway/whatsapp_js/package-lock.json
+
+      - name: Install (lockfile)
+        run: npm ci --no-audit --no-fund
+
+      - name: Syntax check
+        run: node --check server.js
+
+  docker:
+    name: images + compose validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      # Builds both images without pushing. A broken Dockerfile or a bad COPY
+      # fails the PR here instead of on the VPS during a deploy.
+      - name: Build gateway image
+        uses: docker/build-push-action@v6
+        with:
+          context: brain/gateway
+          push: false
+          load: false
+          cache-from: type=gha,scope=gateway
+          cache-to: type=gha,mode=max,scope=gateway
+
+      - name: Build wa-js image
+        uses: docker/build-push-action@v6
+        with:
+          context: brain/gateway/whatsapp_js
+          push: false
+          load: false
+          cache-from: type=gha,scope=wa-js
+          cache-to: type=gha,mode=max,scope=wa-js
+
+      - name: Compose files parse
+        run: |
+          set -euo pipefail
+          cd brain/gateway/docker
+          cp wa.env.example wa.env
+          cp wa-js.env.example wa-js.env
+          cp docker.env.example .env          # WA_DOMAIN for the TLS overlay
+          docker compose -f docker-compose.yml config > /dev/null
+          docker compose -f docker-compose.yml \
+                         -f docker-compose.tls.yml config > /dev/null
+          docker compose -f docker-compose.ghcr.yml config > /dev/null
+          rm -f wa.env wa-js.env .env
+
+      - name: Deploy script syntax
+        run: bash -n brain/gateway/docker/deploy_remote.sh

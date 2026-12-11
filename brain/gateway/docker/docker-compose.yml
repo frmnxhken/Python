@@ -1,0 +1,79 @@
+# Docker deployment: WhatsApp gateway + Baileys sidecar
+#
+#   cp wa.env.example wa.env        # then fill in the tokens
+#   cp wa-js.env.example wa-js.env  # same WA_JS_TOKEN as wa.env
+#   docker compose up -d --build
+#   docker compose logs -f wa-js    # scan the QR once
+#
+# Optional TLS front door:
+#   cp docker.env.example .env      # set WA_DOMAIN
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
+#
+# Nothing here touches the EA, the presets or the frozen model.
+
+name: patternbot-wa
+
+services:
+  # ------------------------------------------------------------------------- #
+  # Node + Baileys: owns the QR-paired WhatsApp Web session.
+  # Deliberately NOT published to the host - only the gateway reaches it, over
+  # the internal network. See README (section "Gateway on the host") to expose
+  # it on 127.0.0.1 if you run the Python gateway outside Docker.
+  # ------------------------------------------------------------------------- #
+  wa-js:
+    build:
+      context: ../whatsapp_js
+    image: patternbot/wa-js:1.0
+    restart: unless-stopped
+    init: true
+    env_file:
+      - ./wa-js.env
+    environment:
+      WA_JS_HOST: 0.0.0.0          # inside the container; not published
+      WA_JS_PORT: "3001"
+      WA_JS_AUTH_DIR: /data
+    volumes:
+      - wa_js_session:/data        # the paired session - the only state
+    expose:
+      - "3001"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - wa
+
+  # ------------------------------------------------------------------------- #
+  # Python gateway: token auth, dedupe, rate limit, provider selection.
+  # Published on host loopback only, so Caddy/Tailscale on the host can reach it
+  # while the internet cannot.
+  # ------------------------------------------------------------------------- #
+  gateway:
+    build:
+      context: ..
+    image: patternbot/wa-gateway:1.0
+    restart: unless-stopped
+    init: true
+    env_file:
+      - ./wa.env
+    environment:
+      WA_HOST: 0.0.0.0
+      WA_PORT: "8080"
+      WA_JS_URL: http://wa-js:3001/send
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - wa-js
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - wa
+
+volumes:
+  wa_js_session:
+
+networks:
+  wa:
+    driver: bridge

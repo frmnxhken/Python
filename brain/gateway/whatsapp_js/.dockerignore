@@ -1,0 +1,8 @@
+# Keep the WhatsApp session and local installs out of the build context.
+auth/
+node_modules/
+*.log
+npm-debug.log*
+README.md
+Dockerfile
+.dockerignore

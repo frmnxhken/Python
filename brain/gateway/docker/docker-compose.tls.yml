@@ -1,0 +1,31 @@
+# Optional overlay: terminate TLS in front of the gateway.
+#
+#   cp docker.env.example .env         # set WA_DOMAIN to a real DNS name
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
+#
+# Only add this when ports 80/443 are free on the VPS. If you already run a web
+# server there, keep the gateway on 127.0.0.1:8080 (base compose) and proxy from
+# that server instead.
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - gateway
+    environment:
+      WA_DOMAIN: ${WA_DOMAIN:?set WA_DOMAIN in .env - copy docker.env.example}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"        # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - wa
+
+volumes:
+  caddy_data:
+  caddy_config:

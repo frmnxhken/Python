@@ -11,6 +11,14 @@ same edit. Never overwrite earlier entries — append only.
 
 | Date / time | Change | File(s) touched | Result / status |
 |---|---|---|---|
+| 2026-12-12 | **CI/CD for the notification stack (GitHub Actions)**: `ci.yml` byte-compiles the Python tree, imports the gateway, runs the watcher self-test, `npm ci` + `node --check` the sidecar, rebuilds **both** Docker images without pushing and validates all three compose files on every push/PR; `deploy.yml` builds + pushes `ghcr.io/<owner>/patternbot-wa-{gateway,js}` and recreates the VPS stack over SSH with an immutable tag, a gateway health gate and a non-cancelling `concurrency` lock | `.github/workflows/ci.yml` (new), `.github/workflows/deploy.yml` (new), `brain/gateway/docker/docker-compose.ghcr.yml` (new), `brain/gateway/docker/deploy_remote.sh` (new), `brain/gateway/docker/CI-CD.md` (new), `brain/gateway/docker/README.md`, `dev/check_workflows.py` (new), `.gitattributes` (new), `.gitignore`, `AGENTS.md`, `changelog.md` | **CONFIGS VALIDATED OFFLINE / NOT YET RUN** - `actionlint` 1.7.12 reports 0 problems on both workflows; `dev/check_workflows.py` all checks pass (strict YAML with duplicate-key detection, compose identity `patternbot-wa` + `wa_js_session`, deploy secrets / `needs` / `packages: write` / concurrency); `compileall` + gateway import + `open_orders --selftest` PASS; every new file is LF (0 CR); **no EA / preset / model change**, hash `52cb3372828cca11` untouched. `brain/gateway/`, `.github/`, `dev/` and `.gitattributes` are still **untracked**, so nothing runs on GitHub until they are committed and pushed; `docker` is not installed on this PC, so compose `config` and the image builds are proven in CI only |
+| 2026-12-12 | **SWING strategy mode (`StrategyMode=7`, `MODE_SWING`)**: structure + candle-pattern detection on M30 with an H1 bias veto, percentage-match scoring (`0.70*shape + 0.30*context`, gates 70 total / 60 shape), pending limit/stop entries, and a scan-only stage that forward-simulates every candidate before any order is allowed. No ML votes, no parity gate, frozen baseline untouched | `MQL5/Include/SwingPatterns.mqh` (new), `MQL5/Experts/PatternBot.mq5` (v2.10, compiled), `MQL5/Scripts/SwingScan.mq5` (new, compiled), `MQL5/Profiles/Tester/PatternBot_Swing_Scan.set` (new), `MQL5/Profiles/Tester/PatternBot_Swing_Trade.set` (new), `AGENTS.md`, `changelog.md` | **CODE DONE / COMPILE PASS (0 errors, 0 warnings, both files)** - 14 detectors (12 candle + 2 structure) over ~55 aliases, comma list trimmed/case-folded with unknown-token warnings and an alias trace in the banner; hit definition frozen as `swing_v1` (+1.0 ATR before -1.0 ATR within 48 closed M30 bars); presets 112 -> **150/150** explicit inputs, no duplicates/CRCRLF; defaults `SwingScanOnly=true`, `StrategyMode=MODE_SNIPE` so every existing preset is byte-identical; model hash `52cb3372828cca11` unchanged. **Scanner/backtest/demo validation still pending** - manual MT5 steps |
+| 2026-12-09 11:55 | **Docker deployment for the notification stack**: two self-contained images (`python:3.12-slim` gateway, `node:22-bookworm-slim` + Baileys sidecar), a compose stack, an optional Caddy TLS overlay, env templates and a VPS runbook | `brain/gateway/Dockerfile` (new), `brain/gateway/.dockerignore` (new), `brain/gateway/whatsapp_js/{Dockerfile,.dockerignore,package-lock.json}` (new), `brain/gateway/docker/{docker-compose.yml,docker-compose.tls.yml,Caddyfile,README.md,wa.env.example,wa-js.env.example,docker.env.example}` (new), `.gitignore`, `AGENTS.md`, `changelog.md` | **CONFIGS VALIDATED (no Docker daemon here)** - both compose files parse with all paths resolving; gateway image layout sim PASS (import, `/health` 200, 401/200 on `/notify`); Node image sim PASS (`npm ci --omit=dev` from the lockfile: 62 pkgs, 0 dev deps, `/health` 200, `/qr` 401/200, `/send` 503 unpaired + 401 bad token); all files LF/no BOM; `wa.env`/`wa-js.env` now gitignored; regression 14/14, reason ALL PASS, 8/8, 18/18, 9/9; **no EA/preset/model change**, hash `52cb3372828cca11` untouched |
+| 2026-12-09 12:15 | **JS WhatsApp sidecar (`WA_CHANNEL=whatsapp_js`)**: Node + Baileys service on the VPS that owns a QR-paired WhatsApp Web session and exposes loopback `POST /send`, called by the Python gateway as a new provider | `brain/gateway/whatsapp_js/{server.js,package.json}` (new), `brain/gateway/channels.py`, `brain/gateway/wa_service.py`, `brain/gateway/README.md` (section 3.5), `.env.example`, `.gitignore`, `changelog.md` | **CODE OK (not deployed, not paired)** - sidecar 18/18 checks PASS against Baileys 7.2.0 (real QR issued, `/send` 503 while unpaired, auth on `/qr` and `/send`); fail-closed chain 9/9 PASS (503 -> gateway 502 -> ticket NOT marked sent); Python 14/14 + 8/8 still PASS; no EA/preset/model change, hash `52cb3372828cca11` untouched |
+| 2026-12-09 11:40 | **Open-order notifications (WhatsApp) via a VPS gateway**: PC watcher polls positions and posts to a token-protected VPS endpoint that owns the WhatsApp provider; per-fill message carries lot, side, open, SL, TP, ticket, layer, R:R and an optional reason composed from the EA's own CSV rows | `brain/gateway/{wa_service,channels,messages}.py` (new), `brain/gateway/README.md` (new), `brain/notify/open_orders.py` (new), `.env.example` (new), `.gitignore`, `changelog.md` | **CODE OK (not deployed)** - gateway 14/14 checks PASS (auth/health/dedupe/rate-limit/allowlist/bad-body/501); watcher 8/8 end-to-end PASS with a fake position (state written, no duplicate resend, 401 does not mark sent, SL/TP in the delivered body); **no EA/preset/model change**, hash `52cb3372828cca11` untouched; reason line degrades gracefully because the running EA locks its CSV (see entry) |
+| 2026-12-08 22:25 | **Per-timeframe RSI level filter (opt-in, group 12)**: M15/M30/H1/H4/D1 levels derived from each TF's 20-bar average high/low mapped onto its own RSI scale, used as a core-layer entry veto | `MQL5/Include/RsiLevels.mqh` (new), `MQL5/Experts/PatternBot.mq5` (compiled), 8 hardened `.set` presets | **CODE OK** - compile 0 errors / 0 warnings; default `UseRsiLevelFilter=false` keeps the validated baseline byte-identical; presets 102 -> 112 explicit keys, no CRCRLF; model hash `52cb3372828cca11` unchanged; offline 30d calibration: `RsiVetoCount=2` allows ~30% of decisions at band 1.0 |
+| 2026-12-08 21:50 | **Manual SL/TP override inputs**: operator can change core SL/TP from the Inputs tab while keeping the SNIPE preset (new group 2b: `OverrideSLTP`, `ManualSL`, `ManualTP`) | `MQL5/Experts/PatternBot.mq5` (compiled), 8 hardened `.set` presets | **CODE OK** - compile 0 errors / 0 warnings; default `OverrideSLTP=false` keeps the validated baseline byte-identical; presets extended 99 -> 102 explicit keys, no CRCRLF; model hash `52cb3372828cca11` unchanged |
+| 2026-12-08 16:55 | **Health check**: EA running on demo at a new balance, M15 chart, 0 trades, log writing, no errors | `changelog.md` | **HEALTHY (demo)** - demo `94029677`, equity 51,850.18, 0 pos/0 orders, banner SNIPE/no OVERRIDE/hash `52cb3372828cca11`/Guard OFF/News OFF/Core ON/Scalp OFF; multi-instance attach 10:52-10:58 cleaned up to one M15 instance; 0 EA-magic deals since Oct; `PatternBot_DemoForward.csv` flushed 2,270 B; 12/6 tester attempt stopped by user |
 | 2026-12-08 11:20 | **Python bot: RSI confirmed by average high/low levels** (M15, last 20 closed bars) | `main.py`, `changelog.md` | **CODE OK** - `avg_levels()` returns (avg low, avg high); BUY only at/below avg low, SELL only at/above avg high; `log_level_reject` logs `NO_TRADE` once per candle/TF; py_compile + smoke test PASS; live M15 avg low 3774.54 / avg high 3784.94; MQL5 EA untouched |
 | 2026-12-08 10:55 | **Python bot: RSI now runs on H1 + M15** (Bollinger/SAR/confirmations unchanged) | `main.py`, `changelog.md` | **CODE OK** - `RSI_TIMEFRAMES = (H1, M15)`, per-TF once-per-candle guard, one entry per loop; py_compile + smoke test PASS; live read H1 RSI 54.34 / M15 50.49 (no signal); MQL5 EA untouched |
 | 2026-12-08 07:15 | **Overnight demo-forward check (M30)**: correct instance survived the night; brief connection drop 05:55 reconnected; no trades | `changelog.md` | **RUNNING (demo)** - banner 22:27:31 matches validated baseline exactly; 0 positions/orders; CSV size hidden while EA holds file open |
@@ -3023,3 +3031,581 @@ Verification:
 | Average high/low level confirmation | `main.py` | py_compile OK, smoke test PASS, live level read OK |
 | MQL5 EA / model / presets | none | unchanged - `52cb3372828cca11` still the only validated model |
 
+---
+
+## 2026-12-08 16:55 - Health check (EA runtime + Python bot)
+
+Read-only check; no code, model, preset or terminal configuration changed.
+
+Sources: `MQL5\Logs\20261208.log`, `MQL5\Logs\20261207.log`, `Tester\logs\2026120*.log`,
+`MQL5\Files\PatternBot_DemoForward.csv`, `MQL5\Files\PatternBot.csv`, `bot.log`,
+`transactions.csv`, live `MetaTrader5` queries.
+
+**Live EA (the trading instance):**
+
+| Check | Result |
+|---|---|
+| Terminal | PID 31624, started 2026-12-08 16:49:27, build 6380, connected, `trade_allowed=true` |
+| Last init banner | **16:49:30.601** `PatternBot (XAUUSD,M15)` |
+| Banner content | `SNIPE (presets ON)`, `BOTH` / Term SHORT, `LIVE ORDERS`, thresholds `0.55/0.45` no `(OVERRIDE)`, Quorum 3, Core ON / Scalp OFF, `BaselineGuard OFF`, `News OFF events 0 source NONE`, `Min stop 0 (LEGACY)`, `MaxTotalLots 0` / daily loss `0.00%` |
+| Model hashes | `52cb3372828cca11` / `baa9861555a900ee` / `37decbc533ee0bb3` - all unchanged |
+| Account | demo `94029677` @ `VictoryInternational-DEMO`, balance = equity = **51,850.18 USD**, margin free 51,850.18 |
+| Positions / pending orders | **0 / 0** |
+| Market | XAUUSD bid 3782.13 / ask 3782.63, spread 50 pts, tick flowing |
+| EA-magic deals (123456-123459) since 2026-10-01 | **0** |
+| Account deals since 2026-12-01 | 14, all `magic=0` (manual), e.g. +543.2 / +540.7 / +235.9 / +217.6 / +215.9 / +34.1 - **not EA trades** |
+| Log file | `PatternBot_DemoForward.csv` flushed **2,270 bytes** at 16:49:37, then locked exclusively (`FILE_WRITE` + `FILE_SHARE_WRITE` only); not readable while attached - expected |
+| Journal errors | none (no order rejections, no 5004, no init warnings beyond the documented `MaxTotalLots=0` / `Guard OFF` advisories) |
+
+**Instance history today:** 10:52:24-10:52:45 opened banners on H1, M5, M30, H4 and M15;
+10:57:27-10:58:29 re-inits on M30/H1/M15; since **10:58:29** only one M15 instance existed, and
+after the 16:49:27 terminal restart a single M15 instance reloaded. No duplicate instance is
+running now. Note the validated demo-forward record was built on **M30**; the core signal is
+evaluated on closed **M30** bars (`EvaluateCore` -> `iTime(...,PERIOD_M30,1)`) regardless of the
+chart timeframe, so the M15 chart does not change signals or SNIPE expiry - it is a record
+deviation only.
+
+**Python bot (`main.py`):** compiles; deps present (`MetaTrader5` 5.0.6231, `numpy` 2.5.5,
+`scikit-learn` 1.9.1); `Temp\opencode\rsi_m15_smoke.py` re-run -> PASS. **Not running**:
+`bot.log` / `transactions.csv` end at 2026-11-18 06:29 START/STOP, `ENABLE_TRADING=True` still.
+
+**Validation state:** mandatory OOS regression last PASSED 2026-11-30 (1,831.42 USD) on the same
+EA build (`.mq5` 11/27 07:14, `.ex5` 11/27 07:15 - unchanged since). The 2026-12-06 07:44 tester
+run (2026.08.01 -> 11.18) was **stopped by user** at 07:45; no completed tester run since.
+Demo forward remains unproven (0 EA fills).
+
+**Change summary table:**
+
+| Change | File(s) | Result |
+|---|---|---|
+| Recorded health check | `changelog.md` | EA healthy on demo, M15 chart, 0 positions/orders, log writing, no errors |
+| EA / model / presets / Python code | none | unchanged - `52cb3372828cca11` still the only validated model |
+
+---
+
+## 2026-12-08 21:50 - Manual SL/TP override inputs (operator-changeable exits)
+
+**Request:** "i want the user can change the TP and SL manually". The existing inputs
+(`InpSL`/`InpTP`, group 3) do nothing while `UsePreset=true`, because `ApplyPreset()`
+hard-codes `eff_SL=10.0` / `eff_TP=30.0` for `MODE_SNIPE` (line 464). The only existing way
+to change them was `UsePreset=false`, which also sets `eff_SnipePending=false` (market entries
+instead of the BB-middle pending limit) and reverts frequency/spread settings - i.e. a
+different strategy, not a parameter tweak.
+
+**What was added (input group 2b, right below the risk group):**
+
+| Input | Default | Effect |
+|---|---|---|
+| `OverrideSLTP` | `false` | `true` = replace the core SL/TP with the manual values |
+| `ManualSL` | `0.0` | core stop in price units (XAUUSD: 10.0 = $10); `0` = keep the mode value |
+| `ManualTP` | `0.0` | core target in price units (XAUUSD: 30.0 = $30); `0` = keep the mode value |
+
+- Applied at the very end of `ApplyPreset()`, after the mode values and the `UsePreset=false`
+  branch, to `eff_SL`/`eff_TP` and `effCoreSL`/`effCoreTP`. SNIPE pending logic, quorum,
+  thresholds, cooldown and spread settings are untouched.
+- Setting only one side is allowed (the other keeps the mode value); `0` or negative = ignore.
+- Banner: the Core line gets a `(MANUAL)` marker and an extra line
+  `Exits : MANUAL SL x  TP y (0 = keep mode value)`; the standard START row time-stamps it.
+- Warning added if `OverrideSLTP=true` with both values `0` (no effect) or when a scalp mode
+  is active (the scalp layer uses `InpScalpSL`/`InpScalpTP`, not this override).
+- Default `false` makes every new code path a no-op, so the validated baseline behaviour,
+  the `52cb3372828cca11` hash and the pending 1,831.42 OOS record are unaffected.
+
+**Verification:** `metaeditor64 /compile` -> **0 errors, 0 warnings** (`.ex5` 21:47:51, 186,894 B;
+previous `.ex5` backed up to `Temp/opencode/PatternBot.ex5.bak`). Model hashes re-checked
+unchanged. The 8 hardened presets (`PatternBot.set`, `PatternBot_DemoForward_Baseline.set`,
+`PatternBot_Snipe_GuardOFF_Regression.set`, `PatternBot_Snipe_LegacyRisk_Regression.set`,
+`PhaseC_Snipe_Guard*.set`, `PhaseD_News_Only/Guard.set`) were extended to **102/102**
+explicit keys with `OverrideSLTP=false`, `ManualSL=0.0`, `ManualTP=0.0`; no CRCRLF.
+
+**Risk note:** any non-default SL/TP invalidates the existing backtest/equity curves and must be
+treated as a new experiment (log it here, re-run the OOS baseline, demo forward first). Keep
+`OverrideSLTP=false` in the demo-forward preset.
+
+**Change summary table:**
+
+| Change | File(s) | Result |
+|---|---|---|
+| Added `OverrideSLTP` / `ManualSL` / `ManualTP` inputs (group 2b) | `MQL5/Experts/PatternBot.mq5` | compile 0 errors / 0 warnings |
+| Applied override at the end of `ApplyPreset()` (core SL/TP only) | `MQL5/Experts/PatternBot.mq5` | SNIPE pending + frequency settings preserved |
+| Banner `(MANUAL)` marker + `Exits` line, two new init warnings | `MQL5/Experts/PatternBot.mq5` | startup record shows the active exits |
+| Presets extended 99 -> 102 explicit keys (`OverrideSLTP=false`) | 8 hardened `.set` presets | no stale-value leak, no CRCRLF |
+| Model / frozen baseline | none | `52cb3372828cca11` unchanged, nothing promoted |
+## 2026-12-08 22:25 - Per-timeframe RSI level filter (opt-in entry veto)
+
+**Request:** "in each timeframe m15, m30, h1, h4, d1 have a different RSI level so calculate it by finding the average high price and low price." Clarified via options: the levels are an **entry filter (veto)**, formula = **RSI at the average high/low** (price->RSI map), lookback = **20 bars**.
+
+**Why a standalone header:** the frozen 12-feature contract in `PatternFeatures.mqh` drives parity with `research/features.py`. Adding RSI helpers there would risk the parity gate, so the math lives in a new header `MQL5/Include/RsiLevels.mqh` with its own Wilder RSI. `PatternFeatures.mqh` and `PatternModel.mqh` are untouched.
+
+**Level definition (per timeframe, closed bars only):**
+- `avgHigh = mean(high, 20)`, `avgLow = mean(low, 20)`.
+- Least-squares fit `close = a + b*RSI` over the same 20 closed bars.
+- `mid = (avgHigh+avgLow)/2`, `half = (avgHigh-avgLow)/2`.
+- `OB price = mid + band*half`, `OS price = mid - band*half`; `band=1.0` = exactly avgHigh/avgLow.
+- `OB level = (OB price - a)/b`, `OS level = (OS price - a)/b`, clamped to `[50,95]` / `[5,50]`.
+- If `b <= 0` or the window is too short -> fallback `70/30` and the row is marked `fallback`.
+
+**Filter behaviour (opt-in, default OFF):**
+- `UseRsiLevelFilter=false` -> every new path returns immediately; behaviour is identical to the validated baseline.
+- Applies to the **core layer (modes 0-3)** only, right after the direction filter in `EvaluateCore`; scalp/HYBRID layers are untouched.
+- SELL is vetoed when a TF's RSI is `<=` its OS level; BUY is vetoed when `>=` its OB level. When at least `RsiVetoCount` enabled timeframes are beyond their level, the entry is skipped and a `SKIPPED,rsi_level_filter,...` row is written.
+- Levels are recomputed at most once per closed M30 bar and logged as `RSI_LEVELS` rows (current rsi, ob, os, avgH, avgL per TF).
+
+| Input (group 12) | Default | Effect |
+|---|---|---|
+| `UseRsiLevelFilter` | `false` | master switch; false = validated baseline |
+| `RsiLevelLookback` | `20` | bars for the average high/low and the RSI->price fit |
+| `RsiLevelPeriod` | `14` | Wilder RSI period |
+| `RsiLevelBand` | `1.0` | 1.0 = exactly avgHigh/avgLow; >1 widens levels, fewer vetoes |
+| `RsiVetoCount` | `2` | how many enabled TFs beyond their level block the entry |
+| `RsiUseM15..RsiUseD1` | `true` | which timeframes participate |
+
+**Calibration (offline, 250 SELL decisions over the last 30 days, model-parity votes):** at band 1.0 the fraction of entries still allowed is `veto=1` 14%, `veto=2` 30%, `veto=3` 60%, `veto=4` 85%, `veto=5` 98%. Band 1.5 raises those to 24/46/73/91/99%. `RsiVetoCount=2` was chosen as the default because the literal average-high/low levels hug RSI 50 and a 1-TF veto would have blocked ~86% of entries.
+
+**Verification:** `metaeditor64 /compile` -> **0 errors, 0 warnings** (`.ex5` 22:22:24, 205,126 B, MD5 `F1AFF5D1A832CF8BCC4EE17E51E134B2`). Init warnings added for all-TFs-disabled, veto count outside `1..enabled`, and scalp modes. Banner adds `RSI filter : ON/OFF ...` and, when enabled, `RSI levels : M15 rsi/ob/os ... D1 ...`; the chart dashboard appends an `| RSI ...` segment. Model hashes re-checked (`52cb3372828cca11` / `baa9861555a900ee` / `37decbc533ee0bb3`). The 8 hardened presets were extended to **112/112** explicit keys with the group-12 inputs neutral (`UseRsiLevelFilter=false`, lookback 20, period 14, band 1.0, veto 2, all TFs true); no missing/duplicate keys, no CRCRLF.
+
+**Risk note:** enabling the filter is a new experiment - it changes which SNIPE signals are taken, so the existing backtest/equity curves no longer apply. Keep it OFF in the demo-forward preset; to evaluate, enable it on a demo/tester run and compare decision counts and outcomes against the guard-OFF/news-OFF baseline (1,831.42 USD).
+
+**How to use:** attach PatternBot, Inputs -> group 12 -> `UseRsiLevelFilter=true`, choose `RsiVetoCount`/`RsiLevelBand`, then reload the EA so the new build and inputs take effect. Confirm the banner shows `RSI filter : ON` with real level numbers and that `PatternBot_*.csv` receives `RSI_LEVELS` rows once per M30 bar.
+
+**Change summary table:**
+
+| Change | File(s) | Result |
+|---|---|---|
+| New RSI level header (Wilder RSI, least-squares price map, per-TF OB/OS) | `MQL5/Include/RsiLevels.mqh` | standalone; features/parity untouched |
+| Group 12 inputs + `RefreshRsiLevels` / `RsiFilterAllows` + `EvaluateCore` veto | `MQL5/Experts/PatternBot.mq5` | compile 0 errors / 0 warnings; default OFF |
+| Init warnings, banner lines, dashboard segment | `MQL5/Experts/PatternBot.mq5` | startup record + live levels visible |
+| Presets extended 102 -> 112 explicit keys (neutral) | 8 hardened `.set` presets | no missing/duplicate keys, no CRCRLF |
+| Model / frozen baseline | none | `52cb3372828cca11` unchanged, nothing promoted |
+
+---
+
+## 2026-12-09 11:40 - Open-order notifications (WhatsApp) via a VPS gateway
+
+**Question answered first:** can `PatternBot.mq5` send WhatsApp messages? **No.**
+Verified by grep: `PatternBot.mq5` (93 KB) and `PhaseEBridge.mq5` contain **zero**
+occurrences of `SendNotification`, `WebRequest`, `Alert`, `SendMail` or `SendPush`.
+The only outputs are the six `FileWrite`/`FileOpen` calls behind `LogRow()` and the
+terminal Experts journal. MQL5 has no native WhatsApp API either, so any WhatsApp
+path is either an HTTP call from the EA (`WebRequest`, needs new inputs in all ~30
+presets and never fires in the Strategy Tester) or an external sender.
+
+**Chosen architecture** (user has a VPS): the **VPS owns the WhatsApp credential**
+and the trading PC only posts a text blob to it.
+
+```
+[Windows PC]  brain/notify/open_orders.py  --POST /notify-->  [VPS] brain/gateway/wa_service.py  --> WhatsApp
+              polls positions_get()                          token + rate limit + dedupe + provider
+```
+
+### Why the watcher polls MT5 instead of parsing the CSV
+
+`ORDER_FILLED` exists only for market orders (`SendOrder`). SNIPE and scalp entries
+are pending limits placed by `PlaceSnipePending`, which logs `PENDING_SET` and
+nothing when the limit later fills. A CSV-based `ORDER_FILLED` watcher would
+therefore miss **every SNIPE entry**, i.e. the validated strategy's normal path.
+`positions_get()` sees both, and is also the only source of authoritative
+`price_open` / `sl` / `tp` / `volume` (the EA's `ORDER_FILLED` row does not log SL
+or TP at all).
+
+### Message content
+
+```
+PatternBot OPEN | 94029677
+XAUUSD  SELL  0.10
+open  4201.35
+SL    4211.35   (10.00)
+TP    4171.35   (30.00)
+ticket 210012345 | CORE | R:R 1:3.00
+reason: SNIPE SELL 3/3 (D1 0.434 H1 0.451 M30 0.446) | limit 4201.20 | news 0.61 (f 0.35)
+2026.12.09 11:20:03
+```
+
+The `reason` line is best-effort and optional (`--no-reason`): `VOTE`, `DECISION`,
+`PENDING_SET`, `NEWS_SCORE`, `HIGH_CONVICTION`, `HEDGE_TRIGGER` and `RSI_LEVELS`
+rows inside `--reason-lookback` minutes are folded into one line. No new EA field
+was invented, so nothing can be reported that the EA did not already log.
+
+### Blocker found: the EA locks its own CSV (verified, not assumed)
+
+`log_handle = FileOpen(LogFileName, FILE_WRITE|FILE_CSV|FILE_SHARE_WRITE)`
+(line ~631) grants **write** sharing only. With the EA attached, a second process
+gets:
+
+```
+read FAILED: [Errno 13] Permission denied: '...\MQL5\Files\PatternBot_DemoForward.csv'
+```
+
+This is the same lock that has always forced copying the CSV between tester runs.
+Consequence: during live operation the watcher sends the position details **without**
+the reason line and prints a one-time note; the reason works whenever the EA is
+stopped. The fix is one flag - `FILE_SHARE_READ` - but it is a recompile and a chart
+re-attach, so it was **not** applied; it needs explicit approval (it would restart
+`PatternBot_DemoForward.csv` mid forward test).
+
+### Verification (offline, no deployment yet)
+
+- `py_compile` clean on all four new modules.
+- Gateway, 14/14 checks PASS: `/health` 200; bad token 401; missing token 401;
+  first POST 200 `sent:true`; same `key` again 200 `duplicate:true`; `order` dict
+  formatted server-side; empty payload 400; invalid JSON 400; 9 KB body 400;
+  unknown GET 404; `/decision` 501 placeholder; `--max-per-min 2` -> 429 on the
+  third; `--allow-ip` -> 403; `/health` still open under an allowlist.
+- Watcher: `--selftest` renders the message above; `--send-test --channel webhook`
+  delivered through a real local gateway (`POST /notify 200 provider=stdout
+  key=34e42ecd06f6b6d1 chars=164`).
+- Watcher end-to-end with a **fake position** (no MT5 order, no real trade), 8/8 PASS:
+  first poll exits 0 and writes the ticket to `state.json`; second poll resends
+  nothing; a wrong token returns 401 and the ticket is **not** recorded; the
+  gateway log shows the delivered body still carrying `SL 4211.35` / `TP 4171.35`.
+- Reason parser: ALL PASS on synthetic EA rows (votes, DECISION, PENDING_SET,
+  NEWS_SCORE, HIGH_CONVICTION, HEDGE_TRIGGER) plus UTF-16 LE decoding with a
+  BOM and an odd tail offset (the reader drops the partially cut first line).
+- Live terminal read: demo `94029677`, connected, 0 open positions, 18 history
+  deals - confirms the MT5 polling path works on this machine. The live
+  `PatternBot_DemoForward.csv` was readable **once** between attach cycles and
+  parsed to 11 rows (`START`, `VOTE`, `NO_TRADE`), which is how the UTF-16
+  encoding and the real column order were confirmed rather than assumed.
+
+### Safety properties
+
+One-way sink: the gateway can only deliver text, it has no trading authority and no
+endpoint that reaches the EA. Dedupe is two-layered (PC state file written only
+after a successful send, plus gateway `key`/`Idempotency-Key`), so a VPS outage or a
+watcher restart cannot duplicate or lose an alert. `WA_GATEWAY_TOKEN` is mandatory -
+the service refuses to start without it - and the bind address defaults to
+`127.0.0.1`, so nothing is exposed until Caddy/Tailscale is put in front.
+
+**Change summary table:**
+
+| Change | File(s) | Result |
+|---|---|---|
+| VPS WhatsApp gateway (stdlib `http.server`, token auth, dedupe, rate limit, IP allowlist, 8 KB cap) | `brain/gateway/wa_service.py` (new) | 14/14 offline checks PASS; `/decision` reserved with 501 |
+| Provider layer: stdout / callmebot / twilio / meta Cloud API / generic webhook | `brain/gateway/channels.py` (new) | shared by VPS and PC; raises `SendError`, never marks sent on failure |
+| Server-side order formatter | `brain/gateway/messages.py` (new) | matches the PC layout for `{"order": {...}}` payloads |
+| PC watcher: position polling + CSV reason enrichment + dedupe state | `brain/notify/open_orders.py` (new) | selftest + end-to-end POST PASS; degrades to no-reason when CSV locked |
+| Deploy runbook: systemd unit, Caddy TLS, Tailscale, ufw, provider key matrix | `brain/gateway/README.md` (new) | documents the plain-HTTP open-relay risk and default loopback bind |
+| Env template | `.env.example` (new) | all `WA_*` keys; `.env` untouched (secrets) |
+| Dedupe state ignored by git | `.gitignore` | `brain/notify/state.json` |
+| EA / presets / model | none | `52cb3372828cca11` unchanged, no recompile, presets still 112/112 |
+
+---
+
+## 2026-12-09 12:15 - JS WhatsApp sidecar (`WA_CHANNEL=whatsapp_js`)
+
+**Decision:** the user asked for "a JS library" to do the WhatsApp integration, so the
+VPS side gets a small Node service that keeps a WhatsApp Web session and exposes one
+loopback endpoint. Everything else is unchanged: the PC still posts to the Python
+gateway, and the gateway still owns the token, dedupe and rate limit.
+
+```
+[Windows PC] brain/notify/open_orders.py --POST /notify--> [VPS] brain/gateway/wa_service.py
+                                                              |  provider=whatsapp_js
+                                                              +--> whatsapp_js/server.js (Node + Baileys)
+                                                                     |  POST /send {"to","text"}
+                                                                     +--> WhatsApp Web session (QR-paired)
+```
+
+**Library:** `@whiskeysockets/baileys` pinned to **7.2.0**. Chosen over
+`whatsapp-web.js` because it speaks the WhatsApp Web websocket protocol directly: no
+Chromium/Puppeteer, ~80-120 MB RSS instead of ~500 MB, which matters on the 2 GB CPU
+VPS. The `/send` contract is library-agnostic, so swapping in `whatsapp-web.js` later
+means replacing `server.js` only.
+
+**API of the sidecar** (bearer `WA_JS_TOKEN`, loopback bind by default):
+
+| Route | Behaviour |
+|---|---|
+| `GET /health` | `{ok, connected, pairing, user, sent, failed, last_error}` - auth-free for probes, like the Python gateway |
+| `POST /send` | `{"to"?, "text"}` -> 200 sent; 503 not paired/reconnecting; 504 send timeout; 400 no recipient/bad body |
+| `GET /qr` | current pairing code as JSON (empty once paired) |
+| `POST /logout` | unlink the device (then delete the auth dir and restart to re-pair) |
+
+`to` accepts `62812...`, `+62812...`, or a full `...@s.whatsapp.net` / group jid. A
+leading `0` is rejected with an explicit hint instead of being guessed, because a
+wrong country-code assumption would silently message a stranger.
+
+**Fail-closed behaviour (the important part).** An unpaired or reconnecting sidecar
+answers `503`; `channels.send_whatsapp_js()` raises `SendError`; the gateway returns
+`502`; the PC watcher therefore does **not** write the ticket to `state.json`, so the
+next poll retries. No queue exists, so a stale order can never be delivered late.
+`WA_JS_TOKEN` is mandatory on both sides - the sidecar exits without it, and the
+provider raises before making a request.
+
+**Security notes.** The sidecar binds `127.0.0.1` and is only reachable by the Python
+gateway on the same host. The session directory (`WA_JS_AUTH_DIR`, default
+`brain/gateway/whatsapp_js/auth`) holds WhatsApp credentials: it is now in
+`.gitignore` and must be `0600`. Unofficial libraries link your number as a device
+and are subject to WhatsApp's terms; low-volume self-messaging is normal practice but
+a ban is not impossible. `meta` (official Cloud API) remains the zero-risk option and
+needs no code change beyond `WA_CHANNEL`.
+
+**Verification (offline; nothing paired, no message sent):**
+
+- `node -e` import check against the installed 7.2.0: `makeWASocket`,
+  `useMultiFileAuthState`, `DisconnectReason`, `fetchLatestBaileysVersion`,
+  `Browsers` all present.
+- Sidecar, 18/18 PASS: starts and prints a real WhatsApp Web QR (the code came back
+  through `GET /qr` too, so the websocket connection itself works); `/health` 200 and
+  auth-free; `/qr` and `/send` 401 without/with a wrong token; `/send` 503 while
+  unpaired with `pairing:true`; empty text 400; 9 KB text 400; unknown route 404;
+  startup banner logged; bad-token attempts logged.
+- Fail-closed chain, 9/9 PASS: gateway started with `--provider whatsapp_js` reports
+  `provider=whatsapp_js`; `POST /notify` returns `502` quoting `whatsapp-js: HTTP 503
+  ... not connected`; a fake-position watcher run leaves the ticket **out of** the
+  state file; the direct provider raises on 503 and also when `WA_JS_TOKEN` is unset.
+- No regression: Python gateway 14/14, reason parser ALL PASS, watcher e2e 8/8, all
+  `py_compile` clean.
+
+**Change summary table:**
+
+| Change | File(s) | Result |
+|---|---|---|
+| Node/Baileys sidecar: QR pairing, auto-reconnect with backoff, `/send` + `/health` + `/qr` + `/logout`, timing-safe token, 16 KB body cap | `brain/gateway/whatsapp_js/server.js` (new) | 18/18 offline checks PASS against Baileys 7.2.0 |
+| Dependency manifest, pinned (Node >= 20) | `brain/gateway/whatsapp_js/package.json` (new) | `npm install` clean locally (62 packages); standalone install+run re-verified against the pinned manifest |
+| Standalone deployment note (this folder ships to `/opt/patternbot/whatsapp_js` alone) | `brain/gateway/whatsapp_js/README.md` (new) | env keys, API table, Baileys rationale, ban-risk note |
+| Python provider `whatsapp_js` in `CHANNELS`, env `WA_JS_URL/WA_JS_TOKEN/WA_JS_TO` | `brain/gateway/channels.py` | raises `SendError` on any non-2xx; missing token fails closed |
+| Provider choice + startup hint, env probe | `brain/gateway/wa_service.py` | `--provider whatsapp_js` accepted; warns on missing `WA_JS_TOKEN` |
+| Deploy runbook: Node install, pairing, systemd unit, sidecar API, ban-risk note | `brain/gateway/README.md` (section 3.5) | documents loopback bind and why 503 is correct |
+| Env template + secret ignores | `.env.example`, `.gitignore` | `auth/`, `node_modules/`, `*.log` under the sidecar are ignored |
+| EA / presets / model | none | `52cb3372828cca11` unchanged, no recompile, presets still 112/112 |
+
+---
+
+## 2026-12-12 - SWING strategy mode (`MODE_SWING`, 7): code complete, validation pending
+
+Source: local MetaEditor compiles (this session). No tester run, no demo attach yet.
+
+**Intent.** A fourth, mutually exclusive strategy alongside SNIPE / SCALP / HYBRID: mid-term
+swing trading on M15-M30-H1 that reads *structure and candle patterns* instead of the frozen
+ML vote model. "M15 buy momentum / M30 sell" is only an optional context toggle
+(`SwingUseM15Momentum`), never the backbone. H4 bias is optional and off by default.
+
+**Why no parity gate.** The swing layer calls no `PatternPredict*()` function and consumes no
+feature vector, so it cannot drift from `research/features.py`. `PatternModel.mqh` was not
+opened. Hash re-verified: `52cb3372828cca11`.
+
+**Detectors (v1, 14 ids / ~55 aliases).** `C1` engulfing+outside, `C2` pin-bar family,
+`C3` doji (context only, +5, never triggers), `C4` morning/evening star, `C5` harami,
+`C6` piercing/dark-cloud, `C7` tweezer, `C8` three soldiers/crows, `C9` inside-bar/fakey,
+`C10` marubozu/belt-hold, `C11` three-methods/mat-hold, `C12` three-inside/outside,
+`S1` flag/pennant, `S2` double top/bottom. Gap-based exotics (kicker, abandoned baby,
+island reversal) are deliberately excluded from v1.
+
+**Scoring.** `total = (1 - SwingContextWeight) * shape + SwingContextWeight * context`, with
+`SwingContextWeight = 0.30`. Every numeric criterion is scored with `SwRamp()` (ideal -> 1.0,
+limit -> 0.0) so the match is a real percentage, not a boolean. An entry needs
+`total >= SwingMinScorePct` (70) **and** `shape >= SwingMinShapePct` (60) **and** no veto.
+Context components (trend, key-level proximity, bias TF, optional H4/M15/volume) are averaged
+over the *enabled* set only, so a disabled component can never inflate or deflate the score.
+
+**H1 veto.** A candidate that fights the bias timeframe's HH/HL vs LH/LL structure is rejected
+and logged with `veto=1`. Exemptions are per pattern id via `SwingCounterBiasPatterns`
+(comma list, same alias resolution); `SwingAllowCounterBias=true` kills the veto globally.
+
+**Hit definition - frozen and logged with every row.** `swing_v1`: measured from the signal
+bar's close, `+B` ATR must print before `-B` ATR inside `N` closed setup bars
+(`B = SwingScanBarrierATR = 1.0`, `N = SwingScanHorizon = 48` M30 = 24 h). Both barriers in one
+bar = `AMBIGUOUS`; horizon reached with neither = `NO_HIT`. Three metrics are kept strictly
+separate and are never merged into one number:
+
+| CSV field | Meaning |
+|---|---|
+| `hit` | symmetric barrier outcome, no cost (`1` win / `-1` loss / `2` ambiguous / `3` expiry) |
+| `hit_net` | same barriers widened by spread + `SwingScanSlippagePoints` (default 20 pts) |
+| `exec` | waits for the pending order to fill, then walks SL/TP (`3` = never filled) |
+
+**Closed bars only.** Detection runs on `sig = 1` and the forward walk reads `sig-1`, `sig-2`,
+... A `repaint_guard` check logs `SWING_ERROR` if `r[1].time >= iTime(...,0)`.
+
+**Scanner queue.** The EA's forward simulation is deferred: each candidate is queued in
+`swing_scan[]` and advanced exactly one closed bar at a time, so a tester run cannot peek at
+the future. The queue is capped at 256 records (oldest dropped) - which is exactly why the
+separate `Scripts/SwingScan.mq5` exists: it has no cap and calibrates months of history in
+seconds instead of hours.
+
+**Session bucketing.** Non-overlapping UTC buckets, offset auto-detected and printed per run:
+`ASIA 00-07`, `LONDON 07-12`, `LDN_NY 12-16`, `NEWYORK 16-21`, `OFFHOURS 21-00`
+(`SwingServerUTCOffsetHours` overrides with a fixed value).
+
+**News adjacency.** `SwingScanNewsGuardMin` (30 min) flags candidates inside a news window;
+the flag is appended to the `regime=` field of `SWING_CANDIDATE` and carried in `news=` on
+`SWING_SCAN`, so news-adjacent rows can be excluded offline. It needs `UseNewsFilter=true`
+(the banner warns otherwise). Entry blocking still goes through `PhaseCEntryOK("SWING")`.
+
+**CSV events (Layer = `SWING`).** `SWING_CONFIG`, `SWING_CANDIDATE`, `SWING_SKIP`,
+`SWING_SCAN`, `SWING_MATCH`, `SWING_PENDING_SET`, `SWING_PENDING_FAILED`, `SWING_ERROR`.
+
+**Execution.** New magic `123460`, asserted different from 123456/123457/123458 at init.
+Structure patterns use a limit retest by default (`SwingStructureLimit=true`); reversal
+candle patterns use stop orders. SL sits `SwingSLBufferATR` (0.25) ATR beyond the detector's
+structural invalidation and is floored by `MinStopDistancePoints`; TP is `SwingRMultiple` (2.0)
+x risk, or a measured move when `SwingTPMode=SWTP_MEASURED`. Pendings carry an explicit
+`ORDER_TIME_SPECIFIED` expiry of `SwingEntryExpiryBars` (6) bars. Lot sizing reuses
+`EffectiveLot`, and every entry passes `ExposureOK`, `CostOK`, the shared `MaxTotalLots` /
+`MaxDailyLossPct` caps, the spread cap and the Phase C/news gate.
+
+**Mode 7 is exclusive.** `ApplyPreset()` forces `effCoreEnabled=false`, `effScalpEnabled=false`,
+`eff_SnipePending=false`, trailing/BE off, and maps the swing inputs onto the effective
+spread/daily-trade/cooldown/max-hold values. `StrategyMode` default is still `MODE_SNIPE`, so
+every existing preset behaves exactly as before.
+
+**Config surface.** Input group 13, 38 new inputs. `SwingPatterns` is a comma list (`;` also
+accepted); entries are trimmed, case/quote/space/`-`/`_` folded, aliases expanded, and unknown
+tokens are printed as warnings plus the resolved list and a `Hammer->C2` style alias trace, in
+both the banner and `SWING_CONFIG`.
+
+**Compile + preset verification (this session):**
+
+- `MQL5/Include/SwingPatterns.mqh` - compiled through a throwaway checker: **0 errors /
+  0 warnings** (checker deleted).
+- `MQL5/Experts/PatternBot.mq5` v2.10 - **0 errors / 0 warnings**; `PatternBot.ex5` rebuilt.
+- `MQL5/Scripts/SwingScan.mq5` - **0 errors / 0 warnings**; `SwingScan.ex5` written.
+- `PatternBot_Swing_Scan.set` and `PatternBot_Swing_Trade.set` - **150/150 EA inputs**,
+  0 missing, 0 duplicates, **LF** line endings, no BOM.
+- Model hashes unchanged: `52cb3372828cca11` / `baa9861555a900ee` / `37decbc533ee0bb3`.
+
+**How to validate (manual MT5, in order):**
+
+1. `Scripts/SwingScan.mq5` on XAUUSD M30, `InpBars=8000` (~8 months). Read
+   `MQL5/Files/SwingScan_Report.csv`: per-pattern `PAT:` rows are the accepted subset, `ALL` /
+   `PASS` / `VETOED` / `BAND:` / session rows give the context. A pattern is only a candidate
+   for the whitelist with `n >= 30` (no `LOW_SAMPLE`) and `wilson_low > 50` on `hit_net`.
+2. Fold the surviving ids into `SwingPatterns`, move the gates to the best score band, and
+   re-run the scanner to confirm.
+3. Load `PatternBot_Swing_Scan.set`, Modeling = **Every tick**, XAUUSD M30, wide dates, and
+   confirm the banner reads `Mode : SWING`, `SCAN ONLY`, no `(OVERRIDE)`, hash
+   `52cb3372828cca11`, and a non-empty `Swing list`. Then check `SWING_SCAN` rows.
+4. Only then `PatternBot_Swing_Trade.set` (dedicated CSV `PatternBot_SwingTrade.csv`).
+5. Demo forward only. **No live deployment.** Do not touch the frozen baseline preset.
+
+**Known limits.** The scanner charges the *current* spread as a constant because per-bar
+historical spread is not stored; tick volume differs by broker; the EA queue caps at 256
+records; `C3` scores context only; nothing here has been backtested or forward-tested yet.
+
+**Change summary table:**
+
+| Change | File(s) | Result |
+|---|---|---|
+| Detector engine: 14 detectors, `SwRamp` percentage scoring, context scorer, alias registry, comma-list resolver, Wilson-ready forward sim (`SwSimBarrier`, `SwSimExec`) | `MQL5/Include/SwingPatterns.mqh` (new) | 0 errors / 0 warnings via throwaway checker |
+| `MODE_SWING` enum, `ENUM_SWING_TP`, group 13 (38 inputs), swing state globals, `IsOurMagic`/`GuardLayer`, `ApplyPreset()` mode-7 block | `MQL5/Experts/PatternBot.mq5` | 0 errors / 0 warnings, v2.10 |
+| `SwingScanRec` queue, `SwingUTCOffset`, `SwingStructureOf`, `SwingMomentumM15`, `SwingBuildOptions`, `SwingNewsFlag`, `SwingLogCandidate`, `SwingQueueScan`, `SwingUpdateScans` | `MQL5/Experts/PatternBot.mq5` | deferred one-bar-at-a-time scan, 256-record cap |
+| `SwingPlacePending` + `EvaluateSwing` (gates, dedupe-best, magic 123460, pending expiry, ledger counters) | `MQL5/Experts/PatternBot.mq5` | wired into `OnTick`, `ManagePositions`, `ManagePendingExpiry` |
+| `UpdateDayState` swing reset, `DrawDashboard` swing line, `OnInit` magic/range/list validation, banner + `SWING_CONFIG` row | `MQL5/Experts/PatternBot.mq5` | banner prints resolved list, unknown tokens and the alias trace |
+| Historical calibrator: same detectors/sims, no cap, Wilson 95% CI, `LOW_SAMPLE` marking, per-pattern / session / direction / score-band buckets, CSV report | `MQL5/Scripts/SwingScan.mq5` (new) | 0 errors / 0 warnings |
+| Scan-only preset (all inputs explicit, own CSV) | `PatternBot_Swing_Scan.set` (new) | 150/150 keys, LF |
+| Entry preset, clearly marked as gated on calibration | `PatternBot_Swing_Trade.set` (new) | 150/150 keys, LF |
+| Frozen baseline model | `MQL5/Include/PatternModel.mqh` | untouched, `52cb3372828cca11` |
+
+## 2026-12-12 - CI/CD for the notification stack (GitHub Actions), configured, first run pending
+
+Source: local validation only (`actionlint` 1.7.12, `dev/check_workflows.py`, `compileall`,
+`open_orders --selftest`). No workflow has executed on GitHub yet.
+
+**Intent.** Automate the only part of this repository that a GitHub-hosted Linux runner can
+actually deploy: the WhatsApp notification stack (`brain/gateway/` + `brain/gateway/whatsapp_js/`).
+The MQL5 side is deliberately out of scope - `PatternBot.mq5` needs MetaEditor and a running MT5
+terminal, and it lives in the terminal's `MQL5/` tree, outside this repository. The PC-side watcher
+(`brain/notify/open_orders.py`) needs the `MetaTrader5` package and a live terminal, so it stays on
+the trading PC. Nothing in the pipeline can reach the EA, the presets, the account or the frozen
+model.
+
+**Two workflows.**
+
+| Workflow | File | Trigger | Does |
+|---|---|---|---|
+| `ci` | `.github/workflows/ci.yml` | every push to `master`, every PR, manual | `compileall` on `brain/ comparison/ research/ main.py Indicators.py Logger.py`; `import brain.gateway.*`; `wa_service --help`; `open_orders --selftest`; `npm ci` + `node --check server.js`; build both images (no push, gha cache); `docker compose config` for the base, TLS overlay and GHCR overlay; CRLF rejection; `dev/check_workflows.py` |
+| `deploy` | `.github/workflows/deploy.yml` | push to `master` touching `brain/gateway/**` or the workflow itself, tag `v*`, manual dispatch | resolve prefix + tag, build + push two images to GHCR, then `mkdir`/`scp` the compose file and `deploy_remote.sh` to the VPS and run `WA_TAG=<tag> bash ./deploy_remote.sh` over SSH |
+
+**Tags.** `push` to `master` -> `sha-<12>` + `edge`; tag `vX.Y.Z` -> `vX.Y.Z` + `latest` +
+`sha-<12>`; `workflow_dispatch` -> `sha-<12>` + `manual`. The deploy step always passes the exact
+`sha-*` / `v*` tag, never a floating one, so "what is running" is traceable to a commit.
+
+**`deploy.yml` trigger detail.** A single `on.push` block carries both `branches: [master]` and
+`tags: ["v*"]`. That is correct because GitHub does not evaluate `paths` filters for tag pushes,
+so a version tag always deploys even when it touches no gateway file. An earlier draft had two
+separate `push:` keys, which GitHub rejects outright; `dev/check_workflows.py` exists specifically
+to catch that class of mistake, since PyYAML would otherwise silently keep the last key.
+
+**GHCR auth.** The build job uses `permissions: packages: write` and the automatic
+`GITHUB_TOKEN`. The VPS side needs a token only while the packages stay private:
+`GHCR_PULL_TOKEN` is piped over stdin into `docker login ghcr.io --password-stdin` so it never
+lands in the remote process list. Packages made public need no token at all.
+
+**Immutable-tag deploy.** `deploy_remote.sh` refuses to run without `docker` and the compose v2
+plugin, refuses to run when `wa.env` / `wa-js.env` are missing (CI must never invent secrets), runs
+`pull` then `up -d --remove-orphans`, polls `docker inspect` for `healthy` up to 45 times x 2 s,
+prints both container logs on failure, runs a loopback `/health` curl on success, writes the
+installed tag to `.deployed_tag` (gitignored) and prunes dangling images only - so the previous tag
+stays in the local store and a rollback is `WA_TAG=<older> bash ./deploy_remote.sh`.
+
+**Volume identity.** `docker-compose.ghcr.yml` keeps `name: patternbot-wa` and the
+`wa_js_session` volume exactly as in `docker-compose.yml`. Renaming either would silently create a
+fresh unpaired volume and force a new QR scan; the checker asserts both.
+
+**Approval gate.** The deploy job runs under `environment: production`, so *Required reviewers*
+can be added in repository settings without editing the workflow. `concurrency: group:
+deploy-notifications, cancel-in-progress: false` prevents overlapping deploys from corrupting the
+health gate.
+
+**Not deployed by design.** `PatternBot.mq5`, `.set` presets, `PatternModel.mqh`,
+`SwingPatterns.mqh`, `Scripts/*` and `brain/notify/open_orders.py`. There is also no MT5 or EA
+artifact publishing: compilation happens locally in MetaEditor.
+
+**Validation done (this session, offline).**
+
+- `actionlint` 1.7.12 (`-no-color -shellcheck= -pyflakes= -oneline`) on both workflows: **0
+  problems**, exit 0.
+- `dev/check_workflows.py`: strict-YAML load of both workflows (duplicate key = error), step
+  shape (`uses` xor `run`), all `uses` version-pinned, `deploy.yml` needs `tags` + `paths` +
+  the three required secrets + `needs` + `packages: write` + `environment`, compose project name
+  and volume identity, GHCR images must be `ghcr.io/*:${WA_TAG}`, shell structure of
+  `deploy_remote.sh`, and CR scan over `*.sh` / `*.yml` / `*.yaml` -> **all checks passed**.
+- `python -m compileall -q -f brain comparison research main.py Indicators.py Logger.py` -> exit 0.
+- `python -c "import brain.gateway.wa_service, brain.gateway.channels, brain.gateway.messages"` ->
+  OK; `wa_service --help` exits `-1` by design (argparse `--help`), the CI step only needs the
+  import to succeed.
+- `python -m brain.notify.open_orders --selftest --log <absent> --state <tmp>` -> formatted fake
+  SELL message, exit 0, no MT5 needed.
+- New files byte-checked for CR: `ci.yml` 0, `deploy.yml` 0, `deploy_remote.sh` 0,
+  `docker-compose.ghcr.yml` 0, `.gitattributes` 0. `.gitattributes` forces `eol=lf` for `*.sh` /
+  `*.yml` / `*.yaml` / `Dockerfile` so a Windows checkout with `core.autocrlf=true` cannot ship
+  CRLF into a shebang script.
+- Not verified here: the compose `config` runs and the image builds - `docker` is not installed on
+  this PC, so CI proves them on the first push. The SSH path is unexercised until the secrets exist.
+
+**Change summary table:**
+
+| Change | File(s) | Result |
+|---|---|---|
+| CI workflow: compile, gateway import, watcher self-test, `npm ci` + `node --check`, both image builds (no push), three compose `config` runs, CRLF rejection, `dev/check_workflows.py` | `.github/workflows/ci.yml` (new) | `actionlint` 0 problems; steps validated locally where possible |
+| CD workflow: tag resolution, GHCR build + push (immutable tag + `edge`/`latest`/`manual`), SSH config from secrets, `scp` compose + deploy script, optional `docker login --password-stdin`, remote deploy, job summary | `.github/workflows/deploy.yml` (new) | `actionlint` 0 problems; `needs`/`environment`/`concurrency`/permissions checked by `dev/check_workflows.py` |
+| Production compose that pulls GHCR images instead of building; keeps `name: patternbot-wa` + `wa_js_session` | `brain/gateway/docker/docker-compose.ghcr.yml` (new) | parses under strict YAML; identity asserted by the checker |
+| VPS-side deploy script: preflight, `pull`, `up -d`, 45 x 2 s health gate, log dump on failure, `/health` probe, `.deployed_tag`, dangling-image prune only | `brain/gateway/docker/deploy_remote.sh` (new) | LF, bash shebang, balanced blocks; syntax is re-checked with `bash -n` in CI |
+| Operator runbook: image tags, one-time VPS prep, secret table, key generation, first deploy, rollback, troubleshooting, security notes | `brain/gateway/docker/CI-CD.md` (new) | documentation only |
+| Pointer from the Docker README to the automated path | `brain/gateway/docker/README.md` | section 8 now leads with CI/CD |
+| Offline validator: strict YAML (duplicate keys), step shape, version pinning, deploy-flow rules, compose identity, GHCR image form, shell structure, CR scan | `dev/check_workflows.py` (new) | all checks passed |
+| Force LF for `*.sh` / `*.yml` / `*.yaml` / `Dockerfile` on checkout | `.gitattributes` (new) | 0 CR in the working tree copies |
+| Ignore the deploy tag marker written by the remote script | `.gitignore` | `brain/gateway/docker/.deployed_tag` |
+| Documentation of the pipeline, its scope and its untracked state | `AGENTS.md` | new "CI/CD (GitHub Actions)" section + three tree entries (`.github/workflows/`, `dev/`, `.gitattributes`) |
+| EA / presets / frozen model | `PatternBot.mq5`, `*.set`, `PatternModel.mqh` | untouched, hash `52cb3372828cca11` |
+
+**How to activate (user action, in order):**
+
+1. `git add .github dev .gitattributes brain/gateway && git commit` (the notification stack,
+   `dev/` and `.github/` are still untracked - until they are pushed, GitHub has no pipeline).
+2. Push to `master`: `ci` runs. Green CI is the first real proof that both Dockerfiles and all
+   three compose files are valid.
+3. Add the secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (optional `DEPLOY_PORT`,
+   `DEPLOY_PATH`, `GHCR_PULL_USER`, `GHCR_PULL_TOKEN`) - section 3 of `CI-CD.md`.
+4. Prepare the VPS once: `/opt/patternbot/gateway/docker` with `wa.env` + `wa-js.env` (chmod 600),
+   then pair the sidecar once (manual QR scan).
+5. Push a gateway change or run **Actions -> deploy -> Run workflow**; watch `build` publish the
+   two images and `deploy` recreate the stack.
+6. Verify on the VPS: `cat .deployed_tag`, `docker compose -f docker-compose.ghcr.yml ps`,
+   `curl -s http://127.0.0.1:8080/health`, then one real `POST /notify` with the gateway token.
+
+**Known limits.** Plain SSH with a pinned tag, no signed commits or image signing; the runner
+trusts the VPS host key on first contact (`StrictHostKeyChecking=accept-new`) rather than pinning
+it in a secret; no automatic TLS (the Caddy overlay stays opt-in); no trading-grade artifact
+publishing; nothing has run on GitHub yet.

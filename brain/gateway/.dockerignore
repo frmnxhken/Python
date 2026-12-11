@@ -1,0 +1,9 @@
+# Build context for the Python gateway image only.
+whatsapp_js/
+docker/
+README.md
+Dockerfile
+.dockerignore
+__pycache__/
+*.pyc
+*.pyo

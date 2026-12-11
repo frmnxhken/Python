@@ -1,0 +1,17 @@
+# Automatic HTTPS in front of the Python gateway (used with docker-compose.tls.yml).
+# Caddy obtains and renews a Let's Encrypt certificate for WA_DOMAIN; the domain
+# must already resolve to this VPS and ports 80/443 must be reachable.
+
+{$WA_DOMAIN} {
+	encode gzip
+
+	# Only /notify and /health are needed by the trading PC. /decision is the
+	# reserved Phase E route and answers 501 - leave it reachable or block it,
+	# nothing consumes it yet.
+	reverse_proxy gateway:8080
+
+	log {
+		output stdout
+		format console
+	}
+}

@@ -1,0 +1,238 @@
+name: deploy
+
+# Builds the two notification images, publishes them to GHCR, then recreates
+# the stack on the VPS over SSH.
+#
+# Trigger matrix
+#   push to master (gateway paths) -> images tagged sha-<12> + edge, deploy
+#   tag vX.Y.Z                     -> images tagged vX.Y.Z + latest + sha, deploy
+#   workflow_dispatch              -> images tagged sha-<12> + manual, deploy
+#
+# Required repository secrets:
+#   DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY          (see CI-CD.md)
+# Optional:
+#   DEPLOY_PORT (default 22), DEPLOY_PATH (default /opt/patternbot/gateway/docker)
+#   GHCR_PULL_USER, GHCR_PULL_TOKEN (only if the GHCR packages stay private)
+#
+# Nothing here touches the EA, the presets, the model or the trading PC.
+
+on:
+  push:
+    # `paths` is ignored for tag pushes, so v* tags always deploy.
+    branches: [master]
+    tags: ["v*"]
+    paths:
+      - "brain/gateway/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-notifications
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build:
+    name: build + push to GHCR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      prefix: ${{ steps.meta.outputs.prefix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve image prefix + tag
+        id: meta
+        run: |
+          set -euo pipefail
+          prefix="${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}"
+          sha="sha-${GITHUB_SHA::12}"
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            primary="${GITHUB_REF#refs/tags/}"
+            extra="latest"
+          elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            primary="$sha"
+            extra="manual"
+          else
+            primary="$sha"
+            extra="edge"
+          fi
+          {
+            echo "prefix=$prefix"
+            echo "tag=$primary"
+            echo "extra=$extra"
+            echo "sha=$sha"
+          } >> "$GITHUB_OUTPUT"
+          echo "publishing $prefix/patternbot-wa-*: $primary + $extra + $sha"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build + push gateway
+        uses: docker/build-push-action@v6
+        with:
+          context: brain/gateway
+          push: true
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.title=PatternBot WhatsApp gateway
+          tags: |
+            ${{ steps.meta.outputs.prefix }}/patternbot-wa-gateway:${{ steps.meta.outputs.tag }}
+            ${{ steps.meta.outputs.prefix }}/patternbot-wa-gateway:${{ steps.meta.outputs.extra }}
+            ${{ steps.meta.outputs.prefix }}/patternbot-wa-gateway:${{ steps.meta.outputs.sha }}
+          cache-from: type=gha,scope=gateway
+          cache-to: type=gha,mode=max,scope=gateway
+
+      - name: Build + push wa-js
+        uses: docker/build-push-action@v6
+        with:
+          context: brain/gateway/whatsapp_js
+          push: true
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.title=PatternBot WhatsApp sidecar
+          tags: |
+            ${{ steps.meta.outputs.prefix }}/patternbot-wa-js:${{ steps.meta.outputs.tag }}
+            ${{ steps.meta.outputs.prefix }}/patternbot-wa-js:${{ steps.meta.outputs.extra }}
+            ${{ steps.meta.outputs.prefix }}/patternbot-wa-js:${{ steps.meta.outputs.sha }}
+          cache-from: type=gha,scope=wa-js
+          cache-to: type=gha,mode=max,scope=wa-js
+
+  deploy:
+    name: deploy to VPS
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check deploy configuration
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for v in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY; do
+            if [ -z "${!v:-}" ]; then
+              echo "::error::$v is not set. Add it in Settings -> Secrets and variables -> Actions (see brain/gateway/docker/CI-CD.md)."
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ]
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+          port="${DEPLOY_PORT:-22}"
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_deploy"
+          chmod 600 "$HOME/.ssh/id_deploy"
+          # Best effort: pin the host key on first contact. The ssh calls also
+          # use accept-new, so a keyscan failure does not block the deploy.
+          ssh-keyscan -p "$port" -H "$DEPLOY_HOST" >> "$HOME/.ssh/known_hosts" 2>/dev/null || true
+          {
+            echo "DEPLOY_PORT=$port"
+            echo "REMOTE_DIR=${DEPLOY_PATH:-/opt/patternbot/gateway/docker}"
+          } >> "$GITHUB_ENV"
+
+      - name: Upload compose + deploy script
+        env:
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          ruser="${DEPLOY_USER:?}"
+          rhost="${DEPLOY_HOST:?}"
+          scp_opts=(-i "$HOME/.ssh/id_deploy" -P "$DEPLOY_PORT"
+                    -o BatchMode=yes -o StrictHostKeyChecking=accept-new
+                    -o UserKnownHostsFile="$HOME/.ssh/known_hosts" -o ConnectTimeout=20)
+          ssh_opts=(-i "$HOME/.ssh/id_deploy" -p "$DEPLOY_PORT"
+                    -o BatchMode=yes -o StrictHostKeyChecking=accept-new
+                    -o UserKnownHostsFile="$HOME/.ssh/known_hosts" -o ConnectTimeout=20)
+          ssh "${ssh_opts[@]}" "$ruser@$rhost" "mkdir -p '$REMOTE_DIR'"
+          scp "${scp_opts[@]}" \
+            brain/gateway/docker/docker-compose.ghcr.yml \
+            brain/gateway/docker/deploy_remote.sh \
+            "$ruser@$rhost:$REMOTE_DIR/"
+          echo "uploaded compose + deploy script to $rhost:$REMOTE_DIR"
+
+      - name: Registry login on the VPS
+        env:
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          GHCR_PULL_USER: ${{ secrets.GHCR_PULL_USER }}
+          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GHCR_PULL_TOKEN:-}" ]; then
+            echo "No GHCR_PULL_TOKEN set - assuming the GHCR packages are public."
+            exit 0
+          fi
+          ruser="${DEPLOY_USER:?}"
+          rhost="${DEPLOY_HOST:?}"
+          gh_user="${GHCR_PULL_USER:-${{ github.repository_owner }}}"
+          ssh_opts=(-i "$HOME/.ssh/id_deploy" -p "$DEPLOY_PORT"
+                    -o BatchMode=yes -o StrictHostKeyChecking=accept-new
+                    -o UserKnownHostsFile="$HOME/.ssh/known_hosts" -o ConnectTimeout=20)
+          # Password goes over stdin, so it never lands in the remote process list.
+          printf '%s' "$GHCR_PULL_TOKEN" | \
+            ssh "${ssh_opts[@]}" "$ruser@$rhost" \
+              "docker login ghcr.io -u '$gh_user' --password-stdin"
+
+      - name: Run deploy
+        env:
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          ruser="${DEPLOY_USER:?}"
+          rhost="${DEPLOY_HOST:?}"
+          ssh_opts=(-i "$HOME/.ssh/id_deploy" -p "$DEPLOY_PORT"
+                    -o BatchMode=yes -o StrictHostKeyChecking=accept-new
+                    -o UserKnownHostsFile="$HOME/.ssh/known_hosts" -o ConnectTimeout=20)
+          ssh "${ssh_opts[@]}" "$ruser@$rhost" \
+            "cd '$REMOTE_DIR' && WA_TAG='${{ needs.build.outputs.tag }}' \
+             WA_REGISTRY='${{ needs.build.outputs.prefix }}' bash ./deploy_remote.sh"
+
+      - name: Summary
+        run: |
+          {
+            echo "### Notification stack deployed"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Images | \`${{ needs.build.outputs.prefix }}/patternbot-wa-*\` |"
+            echo "| Tag | \`${{ needs.build.outputs.tag }}\` |"
+            echo "| Directory | \`$REMOTE_DIR\` |"
+            # The host is intentionally not printed: the step summary is visible
+            # to anyone who can read this repository's Actions runs.
+            echo ""
+            echo "Rollback: re-run this workflow on an older tag, or on the VPS:"
+            echo "\`\`\`bash"
+            echo "cd $REMOTE_DIR && WA_TAG=<previous-tag> bash ./deploy_remote.sh"
+            echo "\`\`\`"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,79 @@
+# Production compose for the VPS: consumes the images that GitHub Actions
+# builds and publishes to GHCR, instead of building from source on the server.
+#
+# Written and used by .github/workflows/deploy.yml:
+#   WA_TAG=<sha|vX.Y.Z> docker compose -f docker-compose.ghcr.yml pull
+#   WA_TAG=<sha|vX.Y.Z> docker compose -f docker-compose.ghcr.yml up -d
+#
+# You can also run it by hand on the VPS (see CI-CD.md).
+#
+# IMPORTANT: `name: patternbot-wa` and the `wa_js_session` volume name MUST stay
+# identical to docker-compose.yml. The volume holds the paired WhatsApp session;
+# renaming either one silently creates a fresh, unpaired volume and you have to
+# scan the QR again.
+#
+# env files (wa.env / wa-js.env) are NOT in the image and NOT in this file: they
+# are created once on the VPS and must keep living there.
+
+name: patternbot-wa
+
+services:
+  # ------------------------------------------------------------------------- #
+  # Node + Baileys: owns the QR-paired WhatsApp Web session.
+  # Only reachable from the gateway over the internal `wa` network.
+  # ------------------------------------------------------------------------- #
+  wa-js:
+    image: ${WA_REGISTRY:-ghcr.io/frmnxhken}/patternbot-wa-js:${WA_TAG:-latest}
+    pull_policy: always
+    restart: unless-stopped
+    init: true
+    env_file:
+      - ./wa-js.env
+    environment:
+      WA_JS_HOST: 0.0.0.0          # inside the container; never published
+      WA_JS_PORT: "3001"
+      WA_JS_AUTH_DIR: /data
+    volumes:
+      - wa_js_session:/data        # the paired session - the only state
+    expose:
+      - "3001"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - wa
+
+  # ------------------------------------------------------------------------- #
+  # Python gateway: token auth, dedupe, rate limit, provider selection.
+  # Published on host loopback only, so Caddy/Tailscale on the host can reach it
+  # while the internet cannot.
+  # ------------------------------------------------------------------------- #
+  gateway:
+    image: ${WA_REGISTRY:-ghcr.io/frmnxhken}/patternbot-wa-gateway:${WA_TAG:-latest}
+    pull_policy: always
+    restart: unless-stopped
+    init: true
+    env_file:
+      - ./wa.env
+    environment:
+      WA_HOST: 0.0.0.0
+      WA_PORT: "8080"
+      WA_JS_URL: http://wa-js:3001/send
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - wa-js
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - wa
+
+volumes:
+  wa_js_session:
+
+networks:
+  wa:
+    driver: bridge

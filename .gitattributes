@@ -1,0 +1,8 @@
+# Deployment scripts and workflow files are executed by bash on Linux runners
+# and on the VPS. Force LF so a Windows checkout (core.autocrlf=true) can never
+# ship CRLF into a shebang script or a YAML document.
+*.sh    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+# Dockerfiles have no shebang, but keeping them LF avoids image-tooling noise.
+Dockerfile text eol=lf

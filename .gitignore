@@ -55,6 +55,20 @@ ReportTester-*.xlsx
 *.xlsx
 *.xls
 
+# Notification watcher state (ticket dedupe)
+brain/notify/state.json
+
+# WhatsApp sidecar: node deps + the paired session (credentials - never commit)
+brain/gateway/whatsapp_js/node_modules/
+brain/gateway/whatsapp_js/auth/
+brain/gateway/whatsapp_js/*.log
+
+# Docker deployment secrets (copy from *.env.example; never commit)
+brain/gateway/docker/wa.env
+brain/gateway/docker/wa-js.env
+# Tag last installed by deploy_remote.sh (written on the VPS, noise locally)
+brain/gateway/docker/.deployed_tag
+
 # OS/editor noise
 .DS_Store
 Thumbs.db

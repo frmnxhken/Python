@@ -25,7 +25,8 @@ logged to both a rotating text log and a CSV file.
 > Phase B/C/D and E-0 (`MinStopDistancePoints=0`) do not change the baseline when off.
 > Next: `AIMode=0` log-only demo check → guard-ON backtests → demo forward test only.
 > **2026-12-04 demo-forward preset ready:** `MQL5/Profiles/Tester/PatternBot_DemoForward_Baseline.set`
-> (all 99 inputs explicit, `LiveTrading=true`, `MaxTotalLots=0`, `MaxDailyLossPct=0`,
+> (all 102 inputs explicit, `LiveTrading=true`, `MaxTotalLots=0`, `MaxDailyLossPct=0`,
+> `OverrideSLTP=false` (manual exits off),
 > guard/news OFF, `LogFileName=PatternBot_DemoForward.csv`); auto-saved `PatternBot.set` was
 > neutralized to the same config. Attach to XAUUSD M30 on a **demo** account only, Load the
 > preset, verify the banner, then enable Algo Trading. No live/cash account.
@@ -404,6 +405,85 @@ baseline `52cb3372828cca11`.
 
 ---
 
+## Notifications (WhatsApp) — 2026-12-09, code complete, not deployed
+
+**The EA cannot notify anyone.** `PatternBot.mq5` and `PhaseEBridge.mq5` contain zero
+`SendNotification` / `WebRequest` / `Alert` / `SendMail` calls, and MQL5 has no native WhatsApp
+API. Adding `WebRequest` would need new inputs in all ~30 presets (the drift that caused several
+VOID runs) and never fires in the Strategy Tester. So notifications live entirely outside the EA.
+
+- **Split:** the VPS holds the WhatsApp credential; the trading PC only posts text to it.
+  `brain/notify/open_orders.py` (PC) polls `positions_get()` and POSTs to
+  `brain/gateway/wa_service.py` (VPS), which owns provider + token + rate limit + dedupe.
+- **Why polling, not the CSV:** the EA logs `ORDER_FILLED` only for market orders; SNIPE/scalp
+  entries are pending limits that log `PENDING_SET` and nothing on fill. `positions_get()` is the
+  only source that sees both, and the only place `price_open`/`sl`/`tp`/`volume` are authoritative.
+- **Message:** lot, side, open, SL, TP, ticket, layer, R:R, plus an optional `reason` line folded
+  from the EA's `VOTE`/`DECISION`/`PENDING_SET`/`NEWS_SCORE`/`HIGH_CONVICTION`/`HEDGE_TRIGGER`/
+  `RSI_LEVELS` rows. No new EA fields were invented.
+- **Known blocker:** while attached, the EA holds its CSV with `FILE_WRITE|FILE_CSV|FILE_SHARE_WRITE`
+  (line ~631), which grants **no read sharing**, so a second process gets `Permission denied`.
+  The watcher therefore sends details **without** the reason during live operation. The fix is one
+  flag (`FILE_SHARE_READ`) but it needs a recompile + chart re-attach and restarts the demo-forward
+  CSV — **not applied, pending user approval**.
+- **Deployment:** `brain/gateway/README.md` (systemd unit, Caddy TLS, Tailscale, ufw, provider
+  keys). Bind defaults to `127.0.0.1`; `WA_GATEWAY_TOKEN` is mandatory; plain HTTP off-box is
+  dev-only. Providers: `stdout`, `callmebot`, `twilio`, `meta` (Cloud API — needs an approved
+  template outside the 24 h window), `webhook`.
+- **JS library route (`WA_CHANNEL=whatsapp_js`, 2026-12-09 12:15):** a Node sidecar
+  `brain/gateway/whatsapp_js/server.js` (Baileys **7.2.0**, pinned; no Chromium) holds a
+  QR-paired WhatsApp Web session and serves loopback `POST /send`, `/health`, `/qr`,
+  `/logout` behind `WA_JS_TOKEN`. The Python gateway calls it as provider `whatsapp_js`
+  (`WA_JS_URL` default `http://127.0.0.1:3001/send`, `WA_JS_TO` digits-only E.164). Unpaired
+  -> sidecar `503` -> gateway `502` -> the PC watcher does **not** mark the ticket sent, so
+  the alert is retried; there is no queue. Session dir `brain/gateway/whatsapp_js/auth/` is
+  gitignored and holds credentials. Unofficial library => WhatsApp ToS/ban risk at high
+  volume; `meta` stays the zero-risk alternative with no code change. Pairing is a one-time
+  QR scan (WhatsApp > Linked devices); `GET /qr` returns the raw code when the journal
+  mangles it.
+- **Verification:** gateway 14/14 offline checks PASS, watcher `--selftest` + `--send-test` through
+  a real local gateway PASS, watcher fake-position e2e 8/8, sidecar 18/18 (real QR issued),
+  fail-closed chain 9/9. No EA/preset/model change; hash `52cb3372828cca11` untouched.
+- **Start it:** `.\\venv\\Scripts\\python.exe -m brain.notify.open_orders --loop --interval 5
+  --channel webhook --webhook-url <vps>/notify --webhook-token <secret> --prime` (run from
+  `venv`, not `.venv-lora`).
+
+---
+
+## CI/CD (GitHub Actions) — 2026-12-12, configured, first run pending
+
+Two workflows in `.github/workflows/` cover the **notification stack only** — the only part of
+this repo that a Linux runner can deploy:
+
+- **`ci.yml`** (every push + PR): byte-compiles `brain/`, `comparison/`, `research/` and the
+  top-level modules; imports `brain.gateway.*`; runs `open_orders --selftest`; `npm ci` +
+  `node --check server.js`; builds **both** Docker images without pushing; parses all three
+  compose files; rejects CRLF in `.sh`/`.yml`; runs `dev/check_workflows.py` (catches duplicate
+  YAML keys, which GitHub otherwise only reports at runtime).
+- **`deploy.yml`** (push to `master` touching `brain/gateway/**`, tags `v*`, or manual
+  dispatch): builds and pushes `ghcr.io/<owner>/patternbot-wa-gateway` and
+  `.../patternbot-wa-js`, then copies `docker-compose.ghcr.yml` + `deploy_remote.sh` to the VPS
+  and runs `WA_TAG=<immutable tag> bash ./deploy_remote.sh` over SSH. The remote script pulls,
+  recreates, waits for the gateway health check, prints container logs on failure and records
+  the installed tag in `.deployed_tag`.
+
+Not deployed, by design: `PatternBot.mq5`, the `.set` presets and the frozen model (no
+MetaEditor on the runner, and they live outside this repo), plus
+`brain/notify/open_orders.py` (needs `MetaTrader5` and a live terminal, so it stays on the
+trading PC).
+
+Required secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`; optional `DEPLOY_PORT`,
+`DEPLOY_PATH`, `GHCR_PULL_USER`, `GHCR_PULL_TOKEN` (only while the packages are private). The
+deploy job uses `environment: production`, so an approval gate can be added without editing the
+workflow. Full runbook: `brain/gateway/docker/CI-CD.md`.
+
+**State:** workflows written and validated offline — `actionlint` 1.7.12 reports 0 problems and
+`dev/check_workflows.py` passes locally. Nothing has run on GitHub yet. **`brain/gateway/`,
+`dev/`, `.github/` and `.gitattributes` are still untracked**, so the pipeline does not exist for
+GitHub until they are committed and pushed.
+
+---
+
 ## Directory Structure
 
 ```
@@ -412,8 +492,15 @@ baseline `52cb3372828cca11`.
 ├── Indicators.py        # Pure-Python indicator math: Bollinger Bands, RSI, Parabolic SAR (NumPy)
 ├── Logger.py            # TradeLogger: rotating file log (bot.log) + CSV event log (transactions.csv)
 ├── requirements.txt     # MetaTrader5, numpy, scikit-learn
+├── .github/workflows/   # CI: compile/build/validate; CD: GHCR images + SSH deploy
+├── dev/                 # Developer tooling: workflow/deploy-file validator (not imported by the bot)
+├── .gitattributes       # Forces LF for *.sh/*.yml so Windows checkouts cannot break Linux bash
 ├── research/            # ML research pipeline (data, features, labels, train, export, parity, Colab)
 ├── brain/               # Phase E-L1 prompt news scorer: labels, eval harness, Ollama client, prompts
+│   ├── gateway/         # VPS WhatsApp gateway (stdlib HTTP; /notify + /health; token, dedupe, rate limit)
+│   │   └── whatsapp_js/ # Node + Baileys sidecar: QR-paired session, loopback POST /send (auth/ is gitignored)
+│   └── notify/          # PC-side watcher: positions_get() -> one message per opened position
+├── .env.example         # Template for MT5 / HF / WA_* keys (real .env is gitignored)
 ├── PHASEB_QUICKSTART.md # Phase B operator guide (dual layers, unpromoted candidate models)
 ├── PHASEC_QUICKSTART.md # Phase C operator guide (Baseline Guard, opt-in)
 ├── PHASED_QUICKSTART.md # Phase D operator guide (news scoring + blackout, opt-in)
@@ -445,6 +532,9 @@ MQL5/Include/PatternModel.mqh     # FROZEN validated baseline 52cb3372828cca11 -
 MQL5/Include/PatternModel-old.mqh # byte-identical rollback copy of the baseline
 MQL5/Include/PatternModelLong.mqh # unpromoted long candidate baa9861555a900ee
 MQL5/Include/PatternModelScalp.mqh# unpromoted M5 scalp candidate 37decbc533ee0bb3
+MQL5/Include/RsiLevels.mqh        # standalone per-TF RSI over/oversold level math (group 12)
+MQL5/Include/SwingPatterns.mqh    # swing detector engine + scoring + alias registry (group 13)
+MQL5/Scripts/SwingScan.mq5        # historical swing calibrator; no trades, writes a CSV report
 MQL5/Profiles/Tester/             # .set presets (baseline, Phase B, Phase C)
 MQL5/Files/                       # EA logs + features_dump.csv
 ```
@@ -536,6 +626,21 @@ BUY/SELL LIMIT at the M30 Bollinger middle** (via `PF_BbMid()` in `PatternFeatur
 core/short/long and M5 scalp layers with their own models (`PatternModelLong.mqh`,
 `PatternModelScalp.mqh`) and magic numbers 123456/123457; neither candidate is promoted. Phase C
 adds the opt-in `UseBaselineGuard` risk layer (input group 10) with no model/vote/threshold change.
+
+**SWING mode (v2.10, `MODE_SWING` = 7, code complete, NOT validated):** a fully separate,
+mutually exclusive strategy: structure (pivot HH/HL vs LH/LL) plus candle-pattern detection on
+`SwingSetupTF` (M30) with a `SwingBiasTF` (H1) veto, scored as a percentage
+(`total = 0.70*shape + 0.30*context`, gates 70/60) and executed as **pending limit/stop orders**
+(magic `123460`). It calls **no** `PatternPredict*()` and touches no feature code, so there is
+no parity gate and `52cb3372828cca11` is untouched. 14 detectors (`C1`-`C12` + `S1`/`S2`, ~55
+aliases; `C3` doji is context-only); `SwingPatterns` is a comma list that is trimmed,
+case-folded and alias-expanded with unknown tokens reported. Gap-based exotics are excluded.
+**Ships scan-only** (`SwingScanOnly=true`): every candidate is logged as `SWING_CANDIDATE` and
+forward-simulated as `SWING_SCAN` with the frozen `swing_v1` hit definition (+1.0 ATR before
+-1.0 ATR within 48 closed M30 bars), reporting three separate metrics (`hit`, `hit_net`,
+`exec`). Calibrate with `MQL5/Scripts/SwingScan.mq5` (no cap, Wilson 95% CI, `LOW_SAMPLE`
+marking) — the EA's own queue is capped at 256 records, so long tester runs lose rows. Only
+after calibration should `PatternBot_Swing_Trade.set` be used, then demo forward only.
 
 **Threshold experiments (2026-11-19):** `input bool OverrideThresholds = false` in
 `PatternBot.mq5` lets a tester preset change `BuyThreshold`/`SellThreshold` while
@@ -742,6 +847,15 @@ SL = 10 and TP = 30 price units, magic `123456`. One position at a time per magi
 - With `UsePreset = true`, `ApplyPreset()` hardcodes each mode's effective values; e.g.
   `MODE_SCALP_M30` forces `MaxSpreadPoints = 20`. To override `MaxSpreadPoints`, set
   `UsePreset = false` and copy the mode's values into the individual inputs manually.
+- **Manual SL/TP without dropping the preset** (group 2b, default OFF): `OverrideSLTP=true` +
+  `ManualSL` / `ManualTP` (price units, `0` = keep the mode value) replaces the core `eff_SL` /
+  `eff_TP` (and `effCoreSL` / `effCoreTP`) while keeping SNIPE pending entries, quorum,
+  thresholds, cooldown and spread settings. The banner then shows
+  `Core ... SL/TP x/y (MANUAL)` plus an `Exits : MANUAL SL ... TP ...` line. Modes 0-3 otherwise
+  hard-code their exits in `ApplyPreset()` (`MODE_SNIPE` = 10/30, `MODE_SCALP_M30` = 5/10,
+  `MODE_LONG_TERM` = 80/240) so `InpSL`/`InpTP` are ignored while `UsePreset=true`. Scalp modes
+  use `InpScalpSL`/`InpScalpTP` (already inputs), HYBRID uses `CoreSL`/`CoreTP`. Any non-default
+  SL/TP invalidates the existing equity curves - treat it as a new experiment.
 - Optional EA filters: `AvoidSwapAtRollover` (flatten/skip around `RolloverHour`),
   `UseCostFilter` (reject trades that do not cover commission/spread plus a minimum net reward;
   auto = `AutoNetRewardPercent` of account equity, or set `MinNetRewardUSD > 0` to force a fixed USD value),
@@ -754,6 +868,30 @@ SL = 10 and TP = 30 price units, magic `123456`. One position at a time per magi
   `HedgeMaxHoldBars=8`, `MaxTotalDrawdownPct=10`, `MaxConsecutiveLosses=3`,
   `MinFreeMarginPct=50`, `DailyProfitTargetPct=3`, `GiveBackGuardPct=50`,
   `LogManualExits`, `RevengeCooldownBars=4`, `DailyHaltCloseAll=false`.
+- Group 12 per-timeframe RSI filter (opt-in, default OFF): `UseRsiLevelFilter=false`,
+  `RsiLevelLookback=20`, `RsiLevelPeriod=14`, `RsiLevelBand=1.0`, `RsiVetoCount=2`,
+  `RsiUseM15..RsiUseD1=true`. Each TF's overbought/oversold level is derived from its own
+  20-bar average high/low mapped onto that TF's RSI scale (`MQL5/Include/RsiLevels.mqh`), and
+  used as a **core-layer (modes 0-3) entry veto** - SELL blocked when RSI is at/below OS, BUY
+  when at/above OB, once `RsiVetoCount` enabled TFs are beyond their level. Off = validated
+  baseline; enabling it is a new experiment (existing equity curves invalid). Levels are logged
+  as `RSI_LEVELS` rows once per M30 bar and shown in the banner/dashboard.
+- Group 13 SWING (only active when `StrategyMode=MODE_SWING`; inert otherwise):
+  `EnableSwing=true`, `SwingScanOnly=true`, `SwingSetupTF=PERIOD_M30`, `SwingBiasTF=PERIOD_H1`,
+  `SwingUseH4=false`, `SwingMagic=123460`, `SwingLot=0.1`, `SwingMaxTradesDay=2`,
+  `SwingCooldownBars=2`, `SwingMaxOpenPositions=1`, `SwingMaxSpreadPoints=30`,
+  `SwingEntryExpiryBars=6`, `SwingMaxHoldBars=0`, `SwingSLBufferATR=0.25`,
+  `SwingTPMode=SWTP_R_MULTIPLE`, `SwingRMultiple=2.0`, `SwingMinScorePct=70`,
+  `SwingMinShapePct=60`, `SwingContextWeight=0.30`, `SwingAllowCounterBias=false`,
+  `SwingCounterBiasPatterns=""`, `SwingPatterns="C1,C2,C4,C5,C6,C7,C8,C9,C10,C11,C12,S1,S2"`,
+  `SwingUseM15Momentum=false`, `SwingUseVolume=false`, `SwingVolumeSpikeX=1.5`,
+  `SwingStructureLimit=true`, `SwingKeyLevelATR=1.0`, `SwingPivotStrength=3`,
+  `SwingTrendBars=10`, `SwingAtrPeriod=14`, `SwingScanHorizon=48`,
+  `SwingScanBarrierATR=1.0`, `SwingScanMinSignals=30`, `SwingScanSlippagePoints=20`,
+  `SwingScanNewsGuardMin=30`, `SwingScanLogVetoed=true`, `SwingServerUTCOffsetHours=0`,
+  `SwingDedupeBestOnly=true`. Mode 7 forces core/scalp/SNIPE off in `ApplyPreset()`; the
+  70/60 gates are starting values that must be calibrated with `Scripts/SwingScan.mq5`
+  before entries are enabled. `MinStopDistancePoints` also floors swing SL/TP distances.
 
 ---
 
