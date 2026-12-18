@@ -8,6 +8,8 @@ from __future__ import annotations
 import base64
 import json
 import os
+import ssl
+import sys
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -15,6 +17,28 @@ import urllib.request
 
 class SendError(RuntimeError):
     """Delivery failed; callers must not mark the message as sent."""
+
+
+def _warn_insecure_tls() -> None:
+    print("WARNING: NOTIFY_TLS_NO_VERIFY=1 - TLS certificate verification is "
+          "disabled; set SSL_CERT_FILE to your proxy/CA bundle instead.",
+          file=sys.stderr)
+
+
+def _urlopen(request, timeout: float):
+    """urlopen with an opt-in bypass for proxy/AV TLS interception.
+
+    Default: normal verification (and Python honours SSL_CERT_FILE / SSL_CERT_DIR).
+    Only when NOTIFY_TLS_NO_VERIFY=1 verification is skipped - useful on PCs where
+    an antivirus or corporate proxy injects a self-signed root into the chain.
+    In that mode the bot token travels over an unverified TLS connection, so it is
+    a last resort, not a default.
+    """
+    if os.environ.get("NOTIFY_TLS_NO_VERIFY", "").strip() == "1":
+        _warn_insecure_tls()
+        return urllib.request.urlopen(request, timeout=timeout,
+                                      context=ssl._create_unverified_context())
+    return urllib.request.urlopen(request, timeout=timeout)
 
 
 def env(*names: str) -> str:
@@ -34,7 +58,7 @@ def _post_json(url: str, payload: dict, headers: dict[str, str],
     for key, value in headers.items():
         req.add_header(key, value)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _urlopen(req, timeout) as resp:
             return resp.status, resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read().decode("utf-8", errors="replace")
@@ -59,7 +83,7 @@ def send_callmebot(text: str, timeout: float = 15.0) -> None:
     url = ("https://api.callmebot.com/whatsapp.php?"
            + urllib.parse.urlencode({"phone": phone, "text": text, "apikey": key}))
     try:
-        with urllib.request.urlopen(url, timeout=timeout) as resp:
+        with _urlopen(url, timeout) as resp:
             status = resp.status
             body = resp.read().decode("utf-8", errors="replace")
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
@@ -86,7 +110,7 @@ def send_twilio(text: str, timeout: float = 15.0) -> None:
     auth = base64.b64encode(f"{sid}:{token}".encode()).decode()
     req.add_header("Authorization", f"Basic {auth}")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _urlopen(req, timeout) as resp:
             resp.read()
             if not 200 <= resp.status < 300:
                 raise SendError(f"twilio: HTTP {resp.status}")
