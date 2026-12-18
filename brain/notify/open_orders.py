@@ -301,6 +301,42 @@ def format_message(pos, reason: str = "", account: int | None = None,
     return "\n".join(lines)
 
 
+def format_startup_message(info, args) -> str:
+    """Startup/config message sent once on watcher init."""
+    when = datetime.now(timezone.utc).strftime(TS_FORMAT)
+    login = getattr(info, "login", args.account_label or "?")
+    server = getattr(info, "server", "") or ""
+    name = getattr(info, "name", "") or ""
+    company = getattr(info, "company", "") or ""
+    currency = getattr(info, "currency", "") or ""
+    balance = getattr(info, "balance", None)
+    equity = getattr(info, "equity", None)
+
+    lines = ["PatternBot WATCHER START"]
+    if args.account_label:
+        lines[0] += f" | {args.account_label}"
+    acct = str(login)
+    if server:
+        acct += f" ({server})"
+    lines.append(f"account  {acct}")
+    if name:
+        lines.append(f"name     {name}")
+    if company:
+        lines.append(f"broker   {company}")
+    if balance is not None and equity is not None:
+        money = f"{float(balance):.2f}"
+        if currency:
+            money += f" {currency}"
+        lines.append(f"balance  {money}  equity {float(equity):.2f}")
+    if args.mode:
+        lines.append(f"mode     {args.mode}")
+    lines.append(f"magics   {','.join(str(m) for m in args.magics)}")
+    lines.append(f"log      {args.log}")
+    lines.append(f"channel  {args.channel}")
+    lines.append(when)
+    return "\n".join(lines)
+
+
 # --------------------------------------------------------------------------- #
 # channels - delegated to brain/gateway/channels.py (same code the VPS runs)
 # --------------------------------------------------------------------------- #
@@ -500,6 +536,10 @@ def main(argv: list[str] | None = None) -> int:
                          "(overrides WA_WEBHOOK_URL)")
     ap.add_argument("--webhook-token", default=None,
                     help="shared secret for the gateway (overrides WA_WEBHOOK_TOKEN)")
+    ap.add_argument("--notify-start", action="store_true",
+                    help="send one config/startup message on init (account, magics, mode)")
+    ap.add_argument("--mode", default=None,
+                    help="mode label included in the startup message, e.g. SNIPE")
     args = ap.parse_args(argv)
 
     if not args.once and not args.loop and not args.selftest:
@@ -517,6 +557,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.account_label is None:
         args.account_label = str(info.login)
     sent = load_state(Path(args.state))
+
+    if args.notify_start:
+        msg = format_startup_message(info, args)
+        try:
+            deliver(msg, args)
+            print(f"startup config sent via {args.channel}")
+        except SendError as exc:
+            print(f"startup config send failed: {exc}")
 
     try:
         if args.prime:

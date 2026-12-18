@@ -11,6 +11,7 @@ same edit. Never overwrite earlier entries — append only.
 
 | Date / time | Change | File(s) touched | Result / status |
 |---|---|---|---|
+| 2026-12-18 | **Watcher startup config message (Telegram/any channel)**: `brain.notify.open_orders` can send one config/startup message on init with account id, server/name/broker, balance/equity, watched magics, log path, channel and an optional `--mode` label; enabled with `--notify-start` | `brain/notify/open_orders.py`, `changelog.md` | **CODE OK (local, not committed)** - py_compile PASS and `--selftest` unchanged; sends on watcher init only when `--notify-start` is set (no EA change, no preset/model change, hash `52cb3372828cca11` untouched); mode is a user-supplied label because the watcher cannot read the EA's internal StrategyMode |
 | 2026-12-12 | **CI/CD for the notification stack (GitHub Actions)**: `ci.yml` byte-compiles the Python tree, imports the gateway, runs the watcher self-test, `npm ci` + `node --check` the sidecar, rebuilds **both** Docker images without pushing and validates all three compose files on every push/PR; `deploy.yml` builds + pushes `ghcr.io/<owner>/patternbot-wa-{gateway,js}` and recreates the VPS stack over SSH with an immutable tag, a gateway health gate and a non-cancelling `concurrency` lock | `.github/workflows/ci.yml` (new), `.github/workflows/deploy.yml` (new), `brain/gateway/docker/docker-compose.ghcr.yml` (new), `brain/gateway/docker/deploy_remote.sh` (new), `brain/gateway/docker/CI-CD.md` (new), `brain/gateway/docker/README.md`, `dev/check_workflows.py` (new), `.gitattributes` (new), `.gitignore`, `AGENTS.md`, `changelog.md` | **FIRST RUN: CI GREEN / CD GATED ON SECRETS** - run `2a7dc09` (2026-12-12 23:54 UTC): `ci` **success** (compileall, gateway imports, watcher self-test, `npm ci` + `node --check`, **both images built**, all three compose files parsed, LF check, `dev/check_workflows.py`); `deploy.build` **success**, published `ghcr.io/frmnxhken/patternbot-wa-gateway` + `...-js` (tags `sha-...`, `edge`); `deploy.deploy` **failed at "Check deploy configuration"** because `DEPLOY_HOST` / `DEPLOY_USER` / `DEPLOY_SSH_KEY` are unset - fail-closed, every SSH step skipped; both GHCR packages are **private** (401), so make them public or add `GHCR_PULL_TOKEN` before the first real deploy; offline `actionlint` 1.7.12 reported 0 problems on both workflows; **no EA / preset / model change**, hash `52cb3372828cca11` untouched |
 | 2026-12-12 | **SWING strategy mode (`StrategyMode=7`, `MODE_SWING`)**: structure + candle-pattern detection on M30 with an H1 bias veto, percentage-match scoring (`0.70*shape + 0.30*context`, gates 70 total / 60 shape), pending limit/stop entries, and a scan-only stage that forward-simulates every candidate before any order is allowed. No ML votes, no parity gate, frozen baseline untouched | `MQL5/Include/SwingPatterns.mqh` (new), `MQL5/Experts/PatternBot.mq5` (v2.10, compiled), `MQL5/Scripts/SwingScan.mq5` (new, compiled), `MQL5/Profiles/Tester/PatternBot_Swing_Scan.set` (new), `MQL5/Profiles/Tester/PatternBot_Swing_Trade.set` (new), `AGENTS.md`, `changelog.md` | **CODE DONE / COMPILE PASS (0 errors, 0 warnings, both files)** - 14 detectors (12 candle + 2 structure) over ~55 aliases, comma list trimmed/case-folded with unknown-token warnings and an alias trace in the banner; hit definition frozen as `swing_v1` (+1.0 ATR before -1.0 ATR within 48 closed M30 bars); presets 112 -> **150/150** explicit inputs, no duplicates/CRCRLF; defaults `SwingScanOnly=true`, `StrategyMode=MODE_SNIPE` so every existing preset is byte-identical; model hash `52cb3372828cca11` unchanged. **Scanner/backtest/demo validation still pending** - manual MT5 steps |
 | 2026-12-09 11:55 | **Docker deployment for the notification stack**: two self-contained images (`python:3.12-slim` gateway, `node:22-bookworm-slim` + Baileys sidecar), a compose stack, an optional Caddy TLS overlay, env templates and a VPS runbook | `brain/gateway/Dockerfile` (new), `brain/gateway/.dockerignore` (new), `brain/gateway/whatsapp_js/{Dockerfile,.dockerignore,package-lock.json}` (new), `brain/gateway/docker/{docker-compose.yml,docker-compose.tls.yml,Caddyfile,README.md,wa.env.example,wa-js.env.example,docker.env.example}` (new), `.gitignore`, `AGENTS.md`, `changelog.md` | **CONFIGS VALIDATED (no Docker daemon here)** - both compose files parse with all paths resolving; gateway image layout sim PASS (import, `/health` 200, 401/200 on `/notify`); Node image sim PASS (`npm ci --omit=dev` from the lockfile: 62 pkgs, 0 dev deps, `/health` 200, `/qr` 401/200, `/send` 503 unpaired + 401 bad token); all files LF/no BOM; `wa.env`/`wa-js.env` now gitignored; regression 14/14, reason ALL PASS, 8/8, 18/18, 9/9; **no EA/preset/model change**, hash `52cb3372828cca11` untouched |
@@ -3627,3 +3628,33 @@ trusts the VPS host key on first contact (`StrictHostKeyChecking=accept-new`) ra
 it in a secret; no automatic TLS (the Caddy overlay stays opt-in); no trading-grade artifact
 publishing; the CD path itself has still never reached the VPS (blocked on the three deploy
 secrets and the private GHCR packages).
+
+## 2026-12-18 - Watcher startup config message (Telegram/any channel)
+
+Source: local code change (this session). No MT5/Telegram send performed.
+
+**Intent.** Send a configuration/startup message to Telegram (or any configured channel) when the
+notification watcher starts, so the operator can confirm the account and mode on every init.
+
+**What changed.** `brain/notify/open_orders.py` gained two args:
+- `--notify-start` - send one startup/config message after MT5 connects (every watcher init).
+- `--mode TEXT` - optional label included in that message (e.g. `SNIPE`).
+
+The startup message includes: account login + server, name/broker (when available), balance/equity,
+`--mode` label, watched magics, log path, channel, UTC timestamp. It is delivered through the same
+channel path as position alerts (`telegram` direct, or `webhook` to the gateway).
+
+**Boundary.** This is watcher-side only. The EA cannot send Telegram (no WebRequest/SendNotification);
+the watcher cannot read the EA's internal `StrategyMode`, so `--mode` is an operator-supplied label.
+No EA/MQL5/preset/model change.
+
+**Verification.** `py_compile` PASS; `python -m brain.notify.open_orders --selftest --mode SNIPE`
+output unchanged.
+
+**Change summary table:**
+
+| Change | File(s) | Result |
+|---|---|---|
+| Add `--notify-start` startup config message + `--mode` label | `brain/notify/open_orders.py` | py_compile PASS, selftest unchanged |
+| Changelog row/section | `changelog.md` | this entry |
+| EA / presets / frozen model | (none) | untouched, hash `52cb3372828cca11` |
