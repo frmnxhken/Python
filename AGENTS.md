@@ -447,6 +447,16 @@ VOID runs) and never fires in the Strategy Tester. So notifications live entirel
 - **Start it:** `.\\venv\\Scripts\\python.exe -m brain.notify.open_orders --loop --interval 5
   --channel webhook --webhook-url <vps>/notify --webhook-token <secret> --prime` (run from
   `venv`, not `.venv-lora`).
+- **Auto-start + dead-bot watchdog (2026-12-19):** `brain/notify/start_watcher.ps1` (reads local
+  gitignored `watcher.env.ps1`, restarts on exit) + `start_watcher.cmd` wrapper +
+  `register_startup_task.ps1` (Scheduled Task, default AtLogOn). The watcher sends `POST /heartbeat`
+  on init and every `--heartbeat-interval` (default 60s) to the VPS gateway (`/notify` -> `/heartbeat`,
+  same token). Because the PC is usually NATed, liveness is PC->VPS (not VPS->PC). Gateway
+  (`brain/gateway/wa_service.py` v1.1) tracks last heartbeat per node; if no heartbeat within
+  `WA_HEARTBEAT_TIMEOUT` (default 120s) it sends one **BOT DEAD / NO HEARTBEAT** alert and stops
+  alerting until a heartbeat returns (init/recovery), then re-arms. Env: `WA_HEARTBEAT_TIMEOUT`,
+  `WA_HEARTBEAT_NOTIFY_RECOVERY`, `WA_HEARTBEAT_NOTIFY_INIT`. Monitoring only; no EA/preset/model
+  change.
 
 ---
 

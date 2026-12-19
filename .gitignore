@@ -75,3 +75,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+brain/notify/watcher.env.ps1
+brain/notify/watcher.env.cmd

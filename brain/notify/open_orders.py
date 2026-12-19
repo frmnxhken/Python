@@ -50,6 +50,7 @@ import json
 import os
 import sys
 import time
+import urllib.request
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -355,6 +356,59 @@ def deliver(text: str, args) -> None:
     CHANNELS[args.channel](text)
 
 
+def _heartbeat_url(args) -> str:
+    url = (getattr(args, "heartbeat_url", None) or "").strip()
+    if url:
+        return url
+    # Derive from the gateway notify URL when possible.
+    base = (getattr(args, "webhook_url", None) or os.environ.get("WA_WEBHOOK_URL") or "").strip()
+    if base.endswith("/notify"):
+        return base[: -len("/notify")] + "/heartbeat"
+    return ""
+
+
+def send_heartbeat(args, info, *, status: str = "ok") -> bool:
+    """POST a liveness heartbeat to the VPS gateway. Best-effort, never raises."""
+    url = _heartbeat_url(args)
+    if not url:
+        return False
+    token = (getattr(args, "heartbeat_token", None)
+             or getattr(args, "webhook_token", None)
+             or os.environ.get("WA_WEBHOOK_TOKEN")
+             or os.environ.get("WA_GATEWAY_TOKEN")
+             or "").strip()
+    if not token:
+        print("heartbeat skipped: missing token (set --webhook-token / WA_WEBHOOK_TOKEN)")
+        return False
+    payload = {
+        "node": str(getattr(info, "login", args.account_label or "default")),
+        "account": str(getattr(info, "login", args.account_label or "")),
+        "account_name": str(getattr(info, "name", "") or ""),
+        "server": str(getattr(info, "server", "") or ""),
+        "host": os.environ.get("COMPUTERNAME") or os.environ.get("HOSTNAME") or "",
+        "mode": args.mode or "",
+        "magics": list(args.magics),
+        "status": status,
+        "channel": args.channel,
+        "time": datetime.now(timezone.utc).strftime(TS_FORMAT),
+    }
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(url, data=body, method="POST")
+    req.add_header("Content-Type", "application/json")
+    req.add_header("Authorization", f"Bearer {token}")
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            resp.read()
+            ok = 200 <= resp.status < 300
+    except Exception as exc:  # noqa: BLE001 - heartbeat must never crash watcher
+        print(f"heartbeat failed: {exc}")
+        return False
+    if not ok:
+        print(f"heartbeat failed: HTTP status not ok")
+        return False
+    return True
+
+
 # --------------------------------------------------------------------------- #
 # state
 # --------------------------------------------------------------------------- #
@@ -540,6 +594,14 @@ def main(argv: list[str] | None = None) -> int:
                     help="send one config/startup message on init (account, magics, mode)")
     ap.add_argument("--mode", default=None,
                     help="mode label included in the startup message, e.g. SNIPE")
+    ap.add_argument("--heartbeat", action="store_true",
+                    help="send liveness heartbeats to the VPS gateway (/heartbeat)")
+    ap.add_argument("--heartbeat-url", default=os.environ.get("WA_HEARTBEAT_URL"),
+                    help="heartbeat endpoint (default: derived from --webhook-url .../heartbeat)")
+    ap.add_argument("--heartbeat-token", default=os.environ.get("WA_HEARTBEAT_TOKEN"),
+                    help="token for heartbeat endpoint (default: webhook token)")
+    ap.add_argument("--heartbeat-interval", type=float, default=60.0,
+                    help="seconds between heartbeats in --loop (default 60)")
     args = ap.parse_args(argv)
 
     if not args.once and not args.loop and not args.selftest:
@@ -566,11 +628,21 @@ def main(argv: list[str] | None = None) -> int:
         except SendError as exc:
             print(f"startup config send failed: {exc}")
 
+    hb_url = _heartbeat_url(args)
+    if args.heartbeat and not hb_url:
+        print("heartbeat enabled but no URL resolved (pass --heartbeat-url or --webhook-url)")
+    if args.heartbeat and hb_url:
+        ok = send_heartbeat(args, info, status="init")
+        print(f"heartbeat init {'sent' if ok else 'FAILED'} -> {hb_url}")
+
+    last_hb = time.monotonic()
     try:
         if args.prime:
             prime(mt5, args, sent)
         if args.once:
             n = poll_once(mt5, args, sent)
+            if args.heartbeat and hb_url:
+                send_heartbeat(args, info, status="once")
             print(f"checked {info.login}: {n} new position(s) notified via {args.channel}")
             return 0
 
@@ -581,6 +653,9 @@ def main(argv: list[str] | None = None) -> int:
                 poll_once(mt5, args, sent)
             except SendError as exc:
                 print(f"send error: {exc}")
+            if args.heartbeat and hb_url and (time.monotonic() - last_hb) >= max(10.0, args.heartbeat_interval):
+                send_heartbeat(args, info, status="ok")
+                last_hb = time.monotonic()
             time.sleep(max(0.5, args.interval))
     except KeyboardInterrupt:
         print("\nstopped")

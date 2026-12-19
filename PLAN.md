@@ -15,6 +15,7 @@ Each plan is keyed by the date/time it was agreed and tagged with a phase. Saved
 | `PLAN-2026-11-20-05` | 2026-11-20 09:45 | Phase E-L1 | Prompt-based news scorer on the VPS (no weight training) | `CODE BUILT` — offline selftest PASS; full eval done, NOT promoted |
 | `PLAN-2026-11-20-06` | 2026-11-20 14:25 | Phase E-L2 | LoRA fine-tuning (research only; local GPU → Colab T4 due to slow internet) | `CODE BUILT` — dataset + local/Colab scripts ready, disconnect-safe checkpoints/resume; training pending |
 | `PLAN-2026-12-04-02` | 2026-12-04 14:28 | Baseline | Demo-forward preset for real-time validated baseline | `READY (DEMO ONLY)` - `PatternBot_DemoForward_Baseline.set`; no live/cash use |
+| `PLAN-2026-12-19-01` | 2026-12-19 | Phase F (candidate) | Fibonacci retracement + harmonic (XABCD/PRZ) pattern layer — scan-first, no baseline change | `PROPOSED` — plan only, not implemented |
 
 ---
 
@@ -649,3 +650,99 @@ Trading and monitor `MQL5\\Files\\PatternBot_DemoForward.csv`. Expect ~100% SELL
 No live/cash account. `MaxTotalLots=0` / `MaxDailyLossPct=0` match research but remove those
 brakes, so this preset must never be used on a funded account. No EA/model/preset promotion
 beyond demo-forward validation of the frozen baseline.
+
+---
+
+## `PLAN-2026-12-19-01` - Phase F (candidate): Fibonacci retracement + harmonic (XABCD/PRZ) pattern layer
+
+**Status:** `PROPOSED` (2026-12-19). Plan only — **not implemented, not validated, not promoted**.
+
+**Source:** `HARMONIC_PATTERN.md` (project root). The doc is a machine-checkable rulebook for
+Fibonacci retracement and harmonic pattern detection; it explicitly warns there is no proven
+standalone edge and requires confluence, risk management, walk-forward/OOS, and demo-first.
+
+**Intent.** Add a *separate* scan/calibration layer that detects Fibonacci retracement zones and
+harmonic XABCD patterns as zone-finding/confluence signals. This is **not** a change to the frozen
+PatternBot baseline (`52cb3372828cca11`) and **not** a promotion of the unvalidated SWING work.
+
+### Hard constraints (non-negotiable)
+
+- Do **not** modify `PatternModel.mqh` / model hash `52cb3372828cca11`, feature order, parity,
+  or the validated SNIPE baseline presets.
+- No live deployment. No Strategy Tester "edge" claim without costs/spread/slippage.
+- Scan-only / log-only first. No order placement until calibration gates pass.
+- Use only **confirmed** swings (no lookahead/repainting). Drop/ignore the forming bar.
+- Gold/XAUUSD uses ATR-based buffers (no fixed-pip assumption).
+- Reuse existing safety filters where applicable: spread cap, Phase D news blackout guard,
+  Phase C risk discipline, demo-forward only.
+
+### Scope (candidate design)
+
+1. **Swing detector (shared primitive)**
+   - Fractal/pivot swings with configurable strength `n` (2-5) and/or ZigZag/ATR confirmation
+     (`k * ATR(14)`, k configurable). Confirmed only after right-side bars exist.
+   - Output alternating swing points with price, bar index/time, direction.
+
+2. **Fibonacci retracement module**
+   - Compute retracement levels `0.236/0.382/0.500/0.618/0.786` and extensions
+     `1.0/1.272/1.618/2.0/2.618` from the last confirmed swing.
+   - "Golden zone" = `0.500-0.618` (configurable). Record zone touch + trigger candidates
+     (engulf/pin bar, RSI divergence, LTF structure break) as scan events, not orders.
+   - Invalidation: close beyond `0.786/1.0` or age-out.
+
+3. **Harmonic pattern module (XABCD)**
+   - Patterns/rules per doc: Gartley, Bat, Alt Bat, Butterfly, Crab, Deep Crab, Cypher, ABCD.
+   - Ratios checked with tolerance (default +/-0.03 absolute / +/-3-5% band, configurable).
+   - Geometry validation (alternating swings, point ordering, B/C constraints). Cypher uses its
+     own C-vs-XA / D-vs-XC measurement.
+   - Reject `XA < 2 * ATR`. Optional time-symmetry and score threshold (>=0.90 suggested).
+   - PRZ = [min(projections), max(projections)] from XA/BC/AB=CD projections; flag wide PRZ
+     (> ~1.5 * ATR) as low quality.
+
+4. **Confluence scorer (reporting, not execution authority)**
+   - Additive score from doc: valid harmonic (+2), narrow PRZ (+1), PRZ overlaps larger-swing
+     0.5/0.618 (+2), S/R/prior-swing overlap (+1), HTF trend agreement (+1), trigger (+2),
+     no high-impact news in window (+1 or hard block).
+   - Log component breakdown per candidate so calibration can measure which components carry value.
+
+5. **Forward/scan evaluation (no EA orders)**
+   - New calibrator script (candidate name: `HarmonicScan.mq5`) writing a CSV report.
+   - For each completed setup record: pattern/fib type, ratios, score, PRZ width, spread/news state,
+     and forward outcome (MFE/MAE, hit +1R before -1R / TP1-TP3 / invalidation, within horizon).
+   - Report Wilson 95% CI and mark `LOW_SAMPLE`; require hundreds of samples across regimes
+     (doc pitfall #4) before any trade-mode consideration.
+
+6. **Integration boundary**
+   - Implement as a new include (candidate: `MQL5/Include/HarmonicPatterns.mqh`) + scan script.
+     Do **not** wire into `PatternBot.mq5` decision/execution path during this plan.
+   - If later promoted to an EA mode, it must be a separate opt-in mode with its own magic/preset,
+     scan-only default, and full gate — mirroring the SWING rollout discipline.
+
+### Files (planned, none created by this plan)
+
+- `MQL5/Include/HarmonicPatterns.mqh` (new) - swing/ratio/PRZ/scoring engine.
+- `MQL5/Scripts/HarmonicScan.mq5` (new) - historical calibrator, no trades.
+- `MQL5/Profiles/Tester/PatternBot_Harmonic_Scan.set` (new, only if/when an EA mode exists).
+- `comparison/` or report CSV under `MQL5/Files/` for scan output.
+
+### Acceptance gate (before any order-capable mode)
+
+1. Code compiles 0 errors / 0 warnings; no change to frozen baseline hash/parity.
+2. No-lookahead unit/smoke checks pass (confirmed-swing only; forming bar excluded).
+3. Scan report produced on XAUUSD M30/H1 with costs/spread assumptions; hundreds of samples or
+   explicitly marked insufficient.
+4. Component-level metrics show which confluence terms have expectancy; no single-component
+   "looks good on 20 trades" promotion.
+5. Walk-forward + clean OOS (Every tick, explicit dates) reviewed; then demo forward test only.
+6. Keep AI/news/SWING promotion rules: this layer remains unpromoted until it passes the same
+   evidence bar. No live deployment.
+
+### Notes / risks
+
+- Overlaps conceptually with unvalidated SWING (both are structure/zone tools). Do not stack two
+  unvalidated entry layers; calibrate independently and compare.
+- Harmonic patterns are rare; sample size will be small per symbol/timeframe - expect LOW_SAMPLE.
+- Pattern ambiguity (same swings fit multiple patterns) must resolve by priority or highest score;
+  log the ambiguity.
+- The doc's own bottom line applies: **no proven standalone edge**. Treat as a confluence input,
+  not a standalone signal.

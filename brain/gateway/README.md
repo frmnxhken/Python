@@ -361,6 +361,8 @@ Useful flags:
 | `--account <login>` | refuse to run on any other account |
 | `--state <file>` | dedupe store (`brain/notify/state.json`) |
 | `--digits 2` | XAUUSD price decimals |
+| `--heartbeat` | send liveness heartbeats to VPS `/heartbeat` (enables dead-bot watchdog) |
+| `--heartbeat-interval N` | heartbeat period, default 60 s |
 
 Run it from `.\venv` (it needs `MetaTrader5`); `.venv-lora` cannot run it.
 
@@ -368,6 +370,36 @@ Behaviour: a ticket is written to the state file **only after** a successful sen
 so a VPS outage means retry on the next poll, not a lost alert. Restarting the
 watcher does not resend (state survives), and the gateway deduplicates again by
 message hash.
+
+### 4.1 Auto-start on Windows (startup / crash recovery)
+
+The watcher must run on the same PC as MT5. To start it automatically after reboot/logon:
+
+1. Copy `brain/notify/watcher.env.example.ps1` to `brain/notify/watcher.env.ps1` and fill it in
+   (local only; gitignored). Set `WA_WEBHOOK_URL`/`WA_WEBHOOK_TOKEN` so the VPS watchdog is active.
+2. Test manually: `powershell -ExecutionPolicy Bypass -File .\brain\notify\start_watcher.ps1`
+3. Register a Scheduled Task (recommended, runs at logon and restarts on failure):
+   `powershell -ExecutionPolicy Bypass -File .\brain\notify\register_startup_task.ps1`
+
+`start_watcher.cmd` is a CMD wrapper (useful for Task Scheduler / Startup folder). The PowerShell
+starter loops and restarts the watcher if it exits.
+
+### 4.2 Dead-bot watchdog (VPS heartbeat)
+
+The PC cannot usually be pinged inbound (NAT), so liveness is **PC -> VPS**: the watcher POSTs
+`/heartbeat` to the gateway every `--heartbeat-interval` seconds (and once on init with
+`status=init`). The gateway tracks the last heartbeat per node (account id).
+
+- If no heartbeat arrives within `WA_HEARTBEAT_TIMEOUT` (default 120s), the gateway sends one
+  **"BOT DEAD / NO HEARTBEAT"** message and **stops alerting** (no repeated spam) until a heartbeat
+  is received again.
+- When the PC/watcher comes back and sends a heartbeat, the gateway re-arms. Recovery/init
+  notifications are controlled by `WA_HEARTBEAT_NOTIFY_RECOVERY` (default on) and
+  `WA_HEARTBEAT_NOTIFY_INIT` (default off, because `--notify-start` already sends a config message).
+
+Gateway env (see `docker/wa.env.example`): `WA_HEARTBEAT_TIMEOUT`, `WA_HEARTBEAT_NOTIFY_RECOVERY`,
+`WA_HEARTBEAT_NOTIFY_INIT`. Watcher flags: `--heartbeat`, `--heartbeat-url`, `--heartbeat-token`,
+`--heartbeat-interval`.
 
 ---
 
@@ -383,6 +415,7 @@ message hash.
 | Body size | 8 KB cap; text truncated to 3500 chars |
 | WhatsApp not paired | sidecar `503` → gateway `502` → watcher retries; nothing marked sent |
 | Phone offline / logged out | sidecar sets `pairing: true`, `/health` says so; re-scan the QR |
+| PC/watcher dead | no heartbeat within `WA_HEARTBEAT_TIMEOUT` -> gateway sends one dead alert, then stays quiet until a heartbeat returns |
 | Trading authority | **none** - this is a one-way notification sink, it can never place or close an order |
 
 This is infrastructure for alerts only. It is not part of the validated strategy

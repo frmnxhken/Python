@@ -54,6 +54,7 @@ import hmac
 import json
 import os
 import sys
+import threading
 import time
 from collections import deque
 from datetime import datetime, timezone
@@ -64,14 +65,16 @@ from .messages import format_order
 
 MAX_BODY = 8 * 1024
 IDEMPOTENCY_TTL = 24 * 3600
-VERSION = "1.0"
+VERSION = "1.1"
 
 
 class GatewayState:
-    """Per-process config plus in-memory dedupe / rate-limit state."""
+    """Per-process config plus in-memory dedupe / rate-limit / heartbeat state."""
 
     def __init__(self, provider: str, token: str, allow_ips: tuple[str, ...],
-                 max_per_min: int):
+                 max_per_min: int, heartbeat_timeout: int = 120,
+                 heartbeat_recover_notify: bool = True,
+                 heartbeat_notify_init: bool = False):
         self.provider = provider
         self.token = token
         self.allow_ips = allow_ips
@@ -80,6 +83,12 @@ class GatewayState:
         self.seen: dict[str, float] = {}
         self.sent = 0
         self.failed = 0
+        self.heartbeat_timeout = max(0, int(heartbeat_timeout))
+        self.heartbeat_recover_notify = heartbeat_recover_notify
+        self.heartbeat_notify_init = heartbeat_notify_init
+        self._lock = threading.Lock()
+        # node_id -> {last_seen, dead_alerted, payload}
+        self.nodes: dict[str, dict] = {}
 
     # -- rate limit ------------------------------------------------------- #
     def rate_ok(self) -> bool:
@@ -98,18 +107,123 @@ class GatewayState:
         if not key:
             return False
         now = time.time()
-        for old, started in list(self.seen.items()):
-            if now - started > IDEMPOTENCY_TTL:
-                del self.seen[old]
-        if key in self.seen:
-            return True
-        self.seen[key] = now
-        return False
+        with self._lock:
+            for old, started in list(self.seen.items()):
+                if now - started > IDEMPOTENCY_TTL:
+                    del self.seen[old]
+            if key in self.seen:
+                return True
+            self.seen[key] = now
+            return False
+
+    # -- heartbeat watchdog ------------------------------------------------ #
+    def heartbeat(self, node: str, payload: dict) -> dict:
+        """Record a PC heartbeat/init. Returns event: init|recovered|ok."""
+        now = time.time()
+        node = (node or "default").strip() or "default"
+        with self._lock:
+            cur = self.nodes.get(node)
+            status = str(payload.get("status") or "").lower()
+            was_dead = bool(cur and cur.get("dead_alerted"))
+            is_new = cur is None
+            self.nodes[node] = {
+                "last_seen": now,
+                "dead_alerted": False,
+                "payload": payload,
+            }
+            if was_dead:
+                event = "recovered"
+            elif is_new or status in ("init", "start", "startup"):
+                event = "init"
+            else:
+                event = "ok"
+        return {"event": event, "node": node, "at": now, "was_dead": was_dead}
+
+    def stale_nodes(self) -> list[dict]:
+        """Nodes whose heartbeat expired and have not been alerted yet."""
+        if self.heartbeat_timeout <= 0:
+            return []
+        now = time.time()
+        out = []
+        with self._lock:
+            for node, info in self.nodes.items():
+                age = now - float(info.get("last_seen", 0))
+                if age > self.heartbeat_timeout and not info.get("dead_alerted"):
+                    info["dead_alerted"] = True
+                    payload = dict(info.get("payload") or {})
+                    out.append({"node": node, "age": age, "payload": payload})
+        return out
+
+    def node_status(self) -> dict:
+        now = time.time()
+        with self._lock:
+            nodes = {}
+            for node, info in self.nodes.items():
+                last_seen = float(info.get("last_seen", 0))
+                age = max(0.0, now - last_seen)
+                dead = age > self.heartbeat_timeout if self.heartbeat_timeout > 0 else False
+                nodes[node] = {
+                    "last_seen": datetime.fromtimestamp(last_seen, tz=timezone.utc).strftime("%Y.%m.%d %H:%M:%S"),
+                    "age_sec": int(age),
+                    "dead": dead,
+                    "dead_alerted": bool(info.get("dead_alerted")),
+                    "account": (info.get("payload") or {}).get("account"),
+                    "mode": (info.get("payload") or {}).get("mode"),
+                    "status": (info.get("payload") or {}).get("status"),
+                }
+            return nodes
 
 
 def _log(msg: str) -> None:
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     print(f"{stamp} {msg}", flush=True)
+
+
+def format_heartbeat_message(payload: dict, result: dict) -> str:
+    node = result.get("node") or payload.get("account") or "default"
+    event = result.get("event")
+    status = str(payload.get("status") or ("init" if event == "init" else "online"))
+    account = payload.get("account") or node
+    mode = payload.get("mode") or "-"
+    host = payload.get("host") or payload.get("hostname") or "-"
+    when = datetime.now(timezone.utc).strftime("%Y.%m.%d %H:%M:%S UTC")
+    if event == "recovered":
+        title = "PatternBot BOT BACK ONLINE"
+        body = "PC heartbeat received again. Watchdog re-armed."
+    else:
+        title = "PatternBot BOT ONLINE"
+        body = "PC heartbeat received during initialization."
+    lines = [
+        title,
+        f"node     {node}",
+        f"account  {account}",
+        f"mode     {mode}",
+        f"host     {host}",
+        f"status   {status}",
+        body,
+        when,
+    ]
+    return "\n".join(lines)
+
+
+def format_dead_message(item: dict) -> str:
+    payload = item.get("payload") or {}
+    node = item.get("node") or payload.get("account") or "default"
+    account = payload.get("account") or node
+    mode = payload.get("mode") or "-"
+    host = payload.get("host") or payload.get("hostname") or "-"
+    age = int(item.get("age", 0))
+    when = datetime.now(timezone.utc).strftime("%Y.%m.%d %H:%M:%S UTC")
+    return "\n".join([
+        "PatternBot BOT DEAD / NO HEARTBEAT",
+        f"node     {node}",
+        f"account  {account}",
+        f"mode     {mode}",
+        f"host     {host}",
+        f"last_seen {age}s ago",
+        "Watchdog alert paused until the PC sends a heartbeat again (watcher init/startup).",
+        when,
+    ])
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -171,17 +285,22 @@ class Handler(BaseHTTPRequestHandler):
 
     # -- routes ----------------------------------------------------------- #
     def do_GET(self) -> None:                              # noqa: N802
-        if self.path.split("?")[0] != "/health":
+        route = self.path.split("?")[0]
+        if route not in ("/health", "/status"):
             self._json(404, {"ok": False, "error": "not found"})
             return
-        self._json(200, {
+        payload = {
             "ok": True,
             "version": VERSION,
             "provider": self.state.provider,
             "sent": self.state.sent,
             "failed": self.state.failed,
             "time": datetime.now(timezone.utc).strftime("%Y.%m.%d %H:%M:%S"),
-        })
+        }
+        if self.state.heartbeat_timeout > 0:
+            payload["heartbeat_timeout_sec"] = self.state.heartbeat_timeout
+            payload["nodes"] = self.state.node_status()
+        self._json(200, payload)
 
     def do_POST(self) -> None:                             # noqa: N802
         route = self.path.split("?")[0]
@@ -191,14 +310,35 @@ class Handler(BaseHTTPRequestHandler):
                                       "(PLAN-2026-11-20-04); use /notify"})
             _log("POST /decision 501")
             return
-        if route != "/notify":
+        if route not in ("/notify", "/heartbeat"):
             self._json(404, {"ok": False, "error": "not found"})
             return
         if not self._client_ok() or not self._token_ok():
             return
         payload = self._read_json()
         if payload is None:
-            _log("POST /notify 400 bad body")
+            _log(f"POST {route} 400 bad body")
+            return
+
+        if route == "/heartbeat":
+            node = str(payload.get("node") or payload.get("account") or "default")
+            result = self.state.heartbeat(node, payload)
+            self._json(200, {"ok": True, "heartbeat": True, **result})
+            _log(f"POST /heartbeat 200 node={result['node']} event={result['event']}")
+            # On init/recovery, optionally notify the operator (best-effort).
+            should_notify = (
+                (result["event"] == "recovered" and self.state.heartbeat_recover_notify)
+                or (result["event"] == "init" and self.state.heartbeat_notify_init)
+            )
+            if should_notify:
+                text = format_heartbeat_message(payload, result)
+                try:
+                    CHANNELS[self.state.provider](text)
+                    self.state.sent += 1
+                    _log(f"heartbeat notify sent event={result['event']} node={result['node']}")
+                except SendError as exc:
+                    self.state.failed += 1
+                    _log(f"heartbeat notify failed event={result['event']} err={exc}")
             return
 
         text = str(payload.get("text") or "").strip()
@@ -237,10 +377,40 @@ class Handler(BaseHTTPRequestHandler):
              f"chars={len(text)}")
 
 
+def start_watchdog(state: GatewayState) -> threading.Thread | None:
+    if state.heartbeat_timeout <= 0:
+        return None
+
+    def _loop() -> None:
+        _log(f"heartbeat watchdog active timeout={state.heartbeat_timeout}s")
+        while True:
+            time.sleep(min(15, max(2, state.heartbeat_timeout / 3)))
+            for item in state.stale_nodes():
+                text = format_dead_message(item)
+                try:
+                    CHANNELS[state.provider](text)
+                    state.sent += 1
+                    _log(f"watchdog dead alert sent node={item['node']} age={int(item['age'])}s")
+                except SendError as exc:
+                    # keep dead_alerted=true so we don't spam; operator will see log
+                    state.failed += 1
+                    _log(f"watchdog dead alert FAILED node={item['node']} err={exc}")
+
+    t = threading.Thread(target=_loop, name="wa-heartbeat-watchdog", daemon=True)
+    t.start()
+    return t
+
+
 def build_server(host: str, port: int, provider: str, token: str,
-                 allow_ips: tuple[str, ...], max_per_min: int) -> ThreadingHTTPServer:
+                 allow_ips: tuple[str, ...], max_per_min: int,
+                 heartbeat_timeout: int = 120,
+                 heartbeat_recover_notify: bool = True,
+                 heartbeat_notify_init: bool = False) -> ThreadingHTTPServer:
     handler = type("BoundHandler", (Handler,), {"state": GatewayState(
-        provider, token, allow_ips, max_per_min)})
+        provider, token, allow_ips, max_per_min,
+        heartbeat_timeout=heartbeat_timeout,
+        heartbeat_recover_notify=heartbeat_recover_notify,
+        heartbeat_notify_init=heartbeat_notify_init)})
     server = ThreadingHTTPServer((host, port), handler)
     server.daemon_threads = True
     return server
@@ -259,6 +429,15 @@ def main(argv: list[str] | None = None) -> int:
                     help="comma-separated client IP allowlist (default: any)")
     ap.add_argument("--max-per-min", type=int,
                     default=int(env("WA_MAX_PER_MIN") or 20))
+    ap.add_argument("--heartbeat-timeout", type=int,
+                    default=int(env("WA_HEARTBEAT_TIMEOUT") or 120),
+                    help="seconds without heartbeat before alerting (0 disables)")
+    ap.add_argument("--heartbeat-notify-recovery", action="store_true",
+                    default=(env("WA_HEARTBEAT_NOTIFY_RECOVERY") or "1") != "0",
+                    help="notify when a dead node heartbeats again (default: on)")
+    ap.add_argument("--heartbeat-notify-init", action="store_true",
+                    default=(env("WA_HEARTBEAT_NOTIFY_INIT") or "0") == "1",
+                    help="notify on init heartbeat (default: off; watcher has --notify-start)")
     ap.add_argument("--dry-run", action="store_true",
                     help="force the stdout provider (no message leaves the host)")
     args = ap.parse_args(argv)
@@ -288,9 +467,14 @@ def main(argv: list[str] | None = None) -> int:
                   file=sys.stderr)
 
     server = build_server(args.host, args.port, provider, token, allow,
-                          args.max_per_min)
+                          args.max_per_min,
+                          heartbeat_timeout=args.heartbeat_timeout,
+                          heartbeat_recover_notify=args.heartbeat_notify_recovery,
+                          heartbeat_notify_init=args.heartbeat_notify_init)
+    start_watchdog(server.RequestHandlerClass.state)
     _log(f"listening on {args.host}:{args.port} provider={provider} "
-         f"max/min={args.max_per_min} allow={','.join(allow) or 'any'}")
+         f"max/min={args.max_per_min} allow={','.join(allow) or 'any'} "
+         f"heartbeat_timeout={args.heartbeat_timeout}s")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

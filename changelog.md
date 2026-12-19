@@ -11,6 +11,8 @@ same edit. Never overwrite earlier entries — append only.
 
 | Date / time | Change | File(s) touched | Result / status |
 |---|---|---|---|
+| 2026-12-19 | **Watcher auto-start + VPS dead-bot heartbeat watchdog**: added Windows startup scripts (`start_watcher.ps1/.cmd`, `register_startup_task.ps1`, `watcher.env.example.ps1`) and a VPS gateway heartbeat watchdog (`POST /heartbeat`, `/status`, timeout alert once then pause until recovery) plus watcher `--heartbeat*` options | `brain/notify/start_watcher.ps1` (new), `brain/notify/start_watcher.cmd` (new), `brain/notify/register_startup_task.ps1` (new), `brain/notify/watcher.env.example.ps1` (new), `brain/notify/open_orders.py`, `brain/gateway/wa_service.py`, `brain/gateway/README.md`, `brain/gateway/docker/wa.env.example`, `.gitignore`, `changelog.md` | **CODE OK (local, not committed)** - py_compile PASS; watcher selftest unchanged; gateway heartbeat smoke test PASS (dead alert sent once, watchdog paused until recovery heartbeat, then re-armed); no EA/preset/model change (`52cb3372828cca11` untouched) |
+| 2026-12-19 | **Plan logged: Fibonacci retracement + harmonic (XABCD/PRZ) scan-first candidate**: added `PLAN-2026-12-19-01` based on `HARMONIC_PATTERN.md` (confirmed swings only, ATR buffers, PRZ/confluence scoring, scan/calibration before any order mode) | `PLAN.md`, `changelog.md` | **PLAN ONLY (not implemented, not promoted)** - no EA/MQL5 code change; frozen baseline `52cb3372828cca11` untouched; no live deployment |
 | 2026-12-18 | **Watcher: TLS-interception escape hatch for Telegram/other HTTPS channels**: `NOTIFY_TLS_NO_VERIFY=1` opts into an unverified TLS context; `brain/gateway/channels.py` now routes all `urlopen` calls through one helper | `brain/gateway/channels.py`, `changelog.md` | **CODE OK (py_compile + selftest PASS)** - needed on the operator PC where an AV/proxy injects a self-signed root (`CERTIFICATE_VERIFY_FAILED: self-signed certificate in certificate chain`); default verification unchanged; proper fix remains `SSL_CERT_FILE` pointing at the proxy CA |
 | 2026-12-18 | **Watcher startup config message (Telegram/any channel)**: `brain.notify.open_orders` can send one config/startup message on init with account id, server/name/broker, balance/equity, watched magics, log path, channel and an optional `--mode` label; enabled with `--notify-start` | `brain/notify/open_orders.py`, `changelog.md` | **CODE OK (local, not committed)** - py_compile PASS and `--selftest` unchanged; sends on watcher init only when `--notify-start` is set (no EA change, no preset/model change, hash `52cb3372828cca11` untouched); mode is a user-supplied label because the watcher cannot read the EA's internal StrategyMode |
 | 2026-12-12 | **CI/CD for the notification stack (GitHub Actions)**: `ci.yml` byte-compiles the Python tree, imports the gateway, runs the watcher self-test, `npm ci` + `node --check` the sidecar, rebuilds **both** Docker images without pushing and validates all three compose files on every push/PR; `deploy.yml` builds + pushes `ghcr.io/<owner>/patternbot-wa-{gateway,js}` and recreates the VPS stack over SSH with an immutable tag, a gateway health gate and a non-cancelling `concurrency` lock | `.github/workflows/ci.yml` (new), `.github/workflows/deploy.yml` (new), `brain/gateway/docker/docker-compose.ghcr.yml` (new), `brain/gateway/docker/deploy_remote.sh` (new), `brain/gateway/docker/CI-CD.md` (new), `brain/gateway/docker/README.md`, `dev/check_workflows.py` (new), `.gitattributes` (new), `.gitignore`, `AGENTS.md`, `changelog.md` | **FIRST RUN: CI GREEN / CD GATED ON SECRETS** - run `2a7dc09` (2026-12-12 23:54 UTC): `ci` **success** (compileall, gateway imports, watcher self-test, `npm ci` + `node --check`, **both images built**, all three compose files parsed, LF check, `dev/check_workflows.py`); `deploy.build` **success**, published `ghcr.io/frmnxhken/patternbot-wa-gateway` + `...-js` (tags `sha-...`, `edge`); `deploy.deploy` **failed at "Check deploy configuration"** because `DEPLOY_HOST` / `DEPLOY_USER` / `DEPLOY_SSH_KEY` are unset - fail-closed, every SSH step skipped; both GHCR packages are **private** (401), so make them public or add `GHCR_PULL_TOKEN` before the first real deploy; offline `actionlint` 1.7.12 reported 0 problems on both workflows; **no EA / preset / model change**, hash `52cb3372828cca11` untouched |
@@ -3683,4 +3685,60 @@ Default behaviour is unchanged.
 |---|---|---|
 | Opt-in unverified TLS context for HTTPS channel sends | `brain/gateway/channels.py` | py_compile PASS, selftest unchanged |
 | Changelog row/section | `changelog.md` | this entry |
+| EA / presets / frozen model | (none) | untouched, hash `52cb3372828cca11` |
+
+## 2026-12-19 - Plan logged: harmonic/Fibonacci candidate (scan-first)
+
+Source: `HARMONIC_PATTERN.md` + user request to write the plan to `PLAN.md`.
+
+**What changed.** Added `PLAN-2026-12-19-01` (Phase F candidate, PROPOSED) to `PLAN.md`.
+The plan defines a scan-only/calibration-first Fibonacci retracement + harmonic XABCD/PRZ layer
+(confirmed swings, ATR buffers, additive confluence score, Wilson CI / LOW_SAMPLE reporting).
+It explicitly forbids changes to frozen baseline `52cb3372828cca11`, forbids wiring into
+`PatternBot.mq5` execution before gates pass, and requires walk-forward/OOS + demo-forward only.
+
+**Change summary table:**
+
+| Change | File(s) | Result |
+|---|---|---|
+| Add proposed harmonic/Fibonacci scan-first plan | `PLAN.md` | `PLAN-2026-12-19-01` appended (PROPOSED) |
+| Changelog row/section | `changelog.md` | this entry |
+| EA / presets / frozen model | (none) | untouched, hash `52cb3372828cca11` |
+
+## 2026-12-19 - Watcher auto-start + VPS dead-bot heartbeat watchdog
+
+Source: user request after unexpected PC restart; local code change (this session).
+
+**Intent.** Start the watcher automatically on Windows startup and notify the operator when the
+bot/PC/watcher goes dead. Because the PC is usually behind NAT (VPS cannot reliably inbound-ping
+it), liveness is implemented as PC -> VPS heartbeats monitored by the VPS.
+
+**What changed.**
+- `brain/gateway/wa_service.py` (v1.1): added `POST /heartbeat` (token-protected), node heartbeat
+  state, and a watchdog thread. If no heartbeat arrives within `WA_HEARTBEAT_TIMEOUT` (default 120s)
+  the gateway sends one "BOT DEAD / NO HEARTBEAT" alert and marks the node alerted (no repeat spam)
+  until a heartbeat is received again (init/recovery), then it re-arms. `/health`/`/status` expose
+  node state. New env/args: `WA_HEARTBEAT_TIMEOUT`, `WA_HEARTBEAT_NOTIFY_RECOVERY`,
+  `WA_HEARTBEAT_NOTIFY_INIT`.
+- `brain/notify/open_orders.py`: added `--heartbeat`, `--heartbeat-url`, `--heartbeat-token`,
+  `--heartbeat-interval` (default 60s). On startup it sends an init heartbeat; during `--loop` it
+  sends periodic heartbeats. Heartbeat URL defaults to the webhook URL with `/notify` -> `/heartbeat`.
+- `brain/notify/start_watcher.ps1` + `start_watcher.cmd`: restart-on-exit watcher launcher that reads
+  local `watcher.env.ps1` (gitignored). `register_startup_task.ps1` registers a Scheduled Task
+  (AtLogOn by default; restart on failure).
+- Docs/examples: `brain/gateway/README.md`, `brain/gateway/docker/wa.env.example`, `.gitignore`.
+
+**Verification.** `py_compile` PASS (`wa_service.py`, `open_orders.py`, `channels.py`); watcher
+`--selftest --mode SNIPE` unchanged. Local gateway smoke test (stdout provider, timeout 2s): init
+heartbeat accepted -> dead alert sent once after timeout -> watchdog paused (no repeat) -> recovery
+heartbeat re-armed.
+
+**Change summary table:**
+
+| Change | File(s) | Result |
+|---|---|---|
+| VPS heartbeat watchdog (`/heartbeat`, dead alert once, pause until recovery) | `brain/gateway/wa_service.py` | py_compile PASS, smoke test PASS |
+| Watcher heartbeat options + init/periodic heartbeat | `brain/notify/open_orders.py` | py_compile PASS, selftest unchanged |
+| Windows auto-start scripts + env template | `brain/notify/start_watcher.ps1`, `start_watcher.cmd`, `register_startup_task.ps1`, `watcher.env.example.ps1` | new, local config gitignored |
+| Docs/env/gitignore | `brain/gateway/README.md`, `brain/gateway/docker/wa.env.example`, `.gitignore` | updated |
 | EA / presets / frozen model | (none) | untouched, hash `52cb3372828cca11` |
