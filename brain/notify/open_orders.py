@@ -439,24 +439,35 @@ def open_terminal(account: int | None = None):
         raise SystemExit("MetaTrader5 package missing - run this from .\\venv, "
                          "not .venv-lora") from exc
 
-    path = None
-    try:
-        from research.config import TERMINAL_PATH        # reuse the one source
-        path = TERMINAL_PATH
-    except Exception:                                    # noqa: BLE001 - optional
-        path = os.environ.get("MT5_TERMINAL_PATH") or None
+    # Attach to the terminal that is ALREADY running and logged in.
+    # Do NOT pass a hardcoded install path by default: on a second PC that path
+    # can point to a different/stale install, so initialize(path) launches a
+    # fresh terminal that asks for login again. Only use an explicit path when
+    # the operator sets MT5_TERMINAL_PATH in watcher.env.ps1.
+    path = os.environ.get("MT5_TERMINAL_PATH") or None
+    if path:
+        path = path.strip().strip('"').strip("'")
 
     ok = mt5.initialize(path) if path else mt5.initialize()
     if not ok:
         raise SystemExit(f"mt5.initialize failed: {mt5.last_error()}")
 
+    # At logon the terminal may still be starting; retry briefly before giving up.
     info = mt5.account_info()
+    for _ in range(12):
+        if info is not None:
+            break
+        time.sleep(5)
+        info = mt5.account_info()
     if info is None:
         mt5.shutdown()
-        raise SystemExit("terminal is not logged in (account_info() is None)")
+        raise SystemExit("terminal is running but not logged in after 60s "
+                         "(account_info() is None) - log into the demo account in MT5")
     if account and int(info.login) != int(account):
         mt5.shutdown()
         raise SystemExit(f"connected to {info.login}, expected {account}")
+    print(f"attached to running MT5 terminal: account {info.login} ({info.server}) "
+          "- no login performed by watcher")
     return mt5, info
 
 
