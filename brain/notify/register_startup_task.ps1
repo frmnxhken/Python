@@ -1,4 +1,4 @@
-# Registers a Windows Scheduled Task that starts the PatternBot watcher automatically.
+﻿# Registers a Windows Scheduled Task that starts the PatternBot watcher automatically.
 # Run in an elevated PowerShell (Run as Administrator):
 #   powershell -ExecutionPolicy Bypass -File .\brain\notify\register_startup_task.ps1
 #
@@ -21,7 +21,7 @@ if ($AtStartup) {
   $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
 } else {
   $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-  $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel LeastPrivilege
+  $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
 }
 $settings = New-ScheduledTaskSettingsSet -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) `
   -ExecutionTimeLimit (New-TimeSpan -Days 3650) -MultipleInstances IgnoreNew -StartWhenAvailable
@@ -30,3 +30,4 @@ Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Pr
 Write-Host "Registered task '$TaskName' -> $Cmd"
 Write-Host "Trigger: $(if($AtStartup){'AtStartup (SYSTEM)'}else{'AtLogOn ('+$env:USERNAME+')'})"
 Write-Host "The watcher will auto-start and the start_watcher.ps1 loop restarts it on crash."
+
