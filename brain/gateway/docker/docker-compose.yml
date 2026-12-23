@@ -45,8 +45,8 @@ services:
 
   # ------------------------------------------------------------------------- #
   # Python gateway: token auth, dedupe, rate limit, provider selection.
-  # Published on host loopback only, so Caddy/Tailscale on the host can reach it
-  # while the internet cannot.
+  # Exposed on host 8081 (8080 may be used by other services on the VPS).
+  # Restrict inbound 8081 to trusted PC IPs via cloud firewall/UFW.
   # ------------------------------------------------------------------------- #
   gateway:
     build:
@@ -61,7 +61,7 @@ services:
       WA_PORT: "8080"
       WA_JS_URL: http://wa-js:3001/send
     ports:
-      - "127.0.0.1:8080:8080"
+      - "0.0.0.0:8081:8080"
     depends_on:
       - wa-js
     security_opt:
