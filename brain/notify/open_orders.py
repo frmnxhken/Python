@@ -57,6 +57,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]            # MQL5/Scripts/Python
 MQL5_ROOT = ROOT.parents[1]                           # MQL5
+
+# Load local .env (gitignored) for WA_WEBHOOK_URL/TOKEN etc. (optional).
+try:
+    from dotenv import load_dotenv
+    load_dotenv(ROOT / ".env")
+except Exception:
+    pass
 DEFAULT_LOG = MQL5_ROOT / "Files" / "PatternBot_DemoForward.csv"
 DEFAULT_STATE = Path(__file__).resolve().parent / "state.json"
 

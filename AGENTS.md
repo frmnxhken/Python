@@ -447,6 +447,11 @@ VOID runs) and never fires in the Strategy Tester. So notifications live entirel
 - **Start it:** `.\\venv\\Scripts\\python.exe -m brain.notify.open_orders --loop --interval 5
   --channel webhook --webhook-url <vps>/notify --webhook-token <secret> --prime` (run from
   `venv`, not `.venv-lora`).
+- **Local `.env` (PC):** `brain/notify/open_orders.py` and `brain/notify/pattern_report.py`
+  auto-load `MQL5/Scripts/Python/.env` (gitignored) for `WA_WEBHOOK_URL` / `WA_WEBHOOK_TOKEN`;
+  you can set them there instead of exporting in PowerShell. Do not commit secrets.
+- **Gateway host port:** VPS compose maps `0.0.0.0:8081:8080` (`brain/gateway/docker/docker-compose*.yml`)
+  because `8080` may be occupied on the VPS; restrict inbound `8081` to trusted IPs (cloud SG/UFW).
 - **Auto-start + dead-bot watchdog (2026-12-19):** `brain/notify/start_watcher.ps1` (reads local
   gitignored `watcher.env.ps1`, restarts on exit) + `start_watcher.cmd` wrapper +
   `register_startup_task.ps1` (Scheduled Task, default AtLogOn). The watcher sends `POST /heartbeat`
@@ -459,6 +464,22 @@ VOID runs) and never fires in the Strategy Tester. So notifications live entirel
   change.
 
 ---
+
+## HarmonicBotResearch (research, 2026-12-22/23) - NOT PROMOTED
+
+- **EA:** `MQL5/Experts/HarmonicBotResearch.mq5/.ex5` (v1.20, separate from `PatternBot.mq5`;
+  no `PatternModel`/hash `52cb3372828cca11` changes). Default `ScanOnly=true`, `LiveTrading=false`.
+  Uses `MQL5/Include/HarmonicPatterns.mqh` (confirmed fractal pivots, no lookahead).
+- **Indicator match % (logged per CANDIDATE):** trend structure `HH/HL=UP, LH/LL=DOWN, else RANGE`
+  (confirmed pivots), `harmonic score` (>= minScore), `volume spike` (tick volume > `InpVolSpikeMult` x
+  SMA(`InpVolPeriod`), MT5/XAUUSD proxy), `candle confirmation` (directional real body). Logs
+  `trend,trend_ok,harmonic_ok,volume_ok,candle_ok,match_count,match_pct,volume_ratio,score_pct` to
+  `MQL5/Files/HarmonicBotResearch.csv`.
+- **Preset:** `MQL5/Presets/HarmonicBotResearch_ScanOnly_H1.set` (H1, scan-only).
+- **Report:** `brain/notify/pattern_report.py` reads EA log + `harmonic_scan.csv` + PatternBot reference
+  and sends **3 separate WA messages** (`open-order`, `probability`, `indicator-match`) via VPS webhook
+  (`PC -> VPS -> WhatsApp`). `--dry-run` prints only; `--only open|probability|indicator|all`.
+- **Status:** research only / scan-only. NOT validated, NOT promoted, no live deployment.
 
 ## CI/CD (GitHub Actions) — 2026-12-12, first run executed (CI green, CD gated on secrets)
 

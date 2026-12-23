@@ -23,6 +23,14 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+# Load local .env (gitignored) so WA_WEBHOOK_URL/WA_WEBHOOK_TOKEN don't need
+# to be set manually in PowerShell. Real secrets stay out of git.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(ROOT / ".env")
+except Exception:
+    pass
+
 try:
     from brain.gateway.channels import CHANNELS, SendError, send_webhook
 except ImportError:
@@ -209,6 +217,15 @@ def load_harmonic_ea_log(path: Path, fallback: Path) -> dict:
             "d_price": r.get("d_price", ""),
             "x_price": r.get("x_price", ""),
             "spread_pts": r.get("spread_pts", ""),
+            "trend": r.get("trend", ""),
+            "trend_ok": r.get("trend_ok", ""),
+            "harmonic_ok": r.get("harmonic_ok", ""),
+            "volume_ok": r.get("volume_ok", ""),
+            "candle_ok": r.get("candle_ok", ""),
+            "match_count": r.get("match_count", ""),
+            "match_pct": r.get("match_pct", ""),
+            "volume_ratio": r.get("volume_ratio", ""),
+            "score_pct": r.get("score_pct", ""),
             "lot": r.get("lot", ""),
             "ticket": r.get("ticket", ""),
             "magic": r.get("magic", ""),
@@ -360,6 +377,73 @@ def build_probability_report(h: dict, p: dict, ea: dict) -> str:
     return "\n".join(lines)
 
 
+
+def _pct_bool(rows: list[dict], key: str) -> float | None:
+    vals = [str(r.get(key, "")).strip() for r in rows if str(r.get(key, "")).strip() != ""]
+    if not vals:
+        return None
+    return 100.0 * sum(1 for v in vals if v in ("1", "true", "TRUE", "yes")) / len(vals)
+
+
+def build_indicator_match_report(ea: dict) -> str:
+    lines = []
+    lines.append("HarmonicBotResearch - INDICATOR MATCH % REPORT")
+    lines.append("(research only, not promoted)")
+    lines.append("")
+    lines.append("Trend basis: structure (HH/HL=UP, LH/LL=DOWN, else RANGE)")
+    lines.append("Indicators: trend + harmonic score + volume spike + candle confirmation")
+    lines.append("")
+    if not ea.get("ok"):
+        lines.append(f"EA log: {ea.get('reason','n/a')}")
+        return "\n".join(lines)
+
+    rows = ea.get("rows", [])
+    cands = [r for r in rows if r.get("event") == "CANDIDATE"]
+    lines.append(f"EA log: {Path(ea['file']).name} | candidates={len(cands)}")
+
+    if not cands:
+        lines.append("No CANDIDATE rows yet (wait for next closed bar).")
+        return "\n".join(lines)
+
+    # overall match rates
+    trend_pct = _pct_bool(cands, "trend_ok")
+    harm_pct = _pct_bool(cands, "harmonic_ok")
+    vol_pct = _pct_bool(cands, "volume_ok")
+    candle_pct = _pct_bool(cands, "candle_ok")
+    # avg total match %
+    match_vals = [_safe_float(r.get("match_pct", "")) for r in cands if str(r.get("match_pct", "")).strip() != ""]
+    avg_match = (sum(match_vals) / len(match_vals)) if match_vals else None
+    avg_score = None
+    score_vals = [_safe_float(r.get("score_pct", "")) for r in cands if str(r.get("score_pct", "")).strip() != ""]
+    if score_vals:
+        avg_score = sum(score_vals) / len(score_vals)
+
+    lines.append("")
+    lines.append("[Per-indicator match rate across candidates]")
+    lines.append(f"Trend aligned: {fmt_pct(trend_pct)}")
+    lines.append(f"Harmonic score pass: {fmt_pct(harm_pct)}" + (f" (avg score {fmt_num(avg_score,1)}%)" if avg_score is not None else ""))
+    lines.append(f"Volume spike: {fmt_pct(vol_pct)} (tick-volume SMA spike)")
+    lines.append(f"Candle confirmation: {fmt_pct(candle_pct)}")
+    lines.append(f"Average total match: {fmt_num(avg_match,1)}%" if avg_match is not None else "Average total match: n/a")
+
+    # last candidates detail
+    lines.append("")
+    lines.append("[Latest candidates (indicator breakdown)]")
+    for r in cands[-5:]:
+        t = r.get("time", "")
+        pat = r.get("pattern", "-")
+        side = r.get("dir", "-")
+        trend = r.get("trend", "-")
+        mp = r.get("match_pct", "-")
+        mc = r.get("match_count", "-")
+        lines.append(f"- {t} {pat} {side} | trend={trend} | match={mp}% ({mc}/4)")
+        lines.append(f"  trend_ok={r.get('trend_ok','-')} harmonic_ok={r.get('harmonic_ok','-')} volume_ok={r.get('volume_ok','-')} candle_ok={r.get('candle_ok','-')} score={r.get('score_pct','-')}% vol_ratio={r.get('volume_ratio','-')}")
+
+    lines.append("")
+    lines.append("Note: tick volume is a proxy on XAUUSD (MT5). Research only, not validated.")
+    lines.append("Route: PC -> VPS gateway -> WhatsApp (no direct WA from PC).")
+    return "\n".join(lines)
+
 def send_report(text: str, args) -> None:
     if args.channel == "webhook" and (args.webhook_url or args.webhook_token):
         send_webhook(text, url=args.webhook_url, token=args.webhook_token)
@@ -377,19 +461,22 @@ def main(argv=None) -> int:
     ap.add_argument("--webhook-url", default=os.environ.get("WA_WEBHOOK_URL"))
     ap.add_argument("--webhook-token", default=os.environ.get("WA_WEBHOOK_TOKEN"))
     ap.add_argument("--dry-run", action="store_true", help="print reports only, do not send")
-    ap.add_argument("--only", choices=["open", "probability", "both"], default="both",
-                    help="which report to send")
+    ap.add_argument("--only", choices=["open", "probability", "indicator", "both", "all"], default="all",
+                    help="which report to send (all/both = all 3 messages)")
     args = ap.parse_args(argv)
 
     h = load_harmonic_scan(Path(args.harmonic))
     p = load_patternbot(Path(args.files_dir))
     ea = load_harmonic_ea_log(Path(args.ea_log), HARMONIC_EA_CSV_FALLBACK)
 
+    want = args.only
     reports = []
-    if args.only in ("open", "both"):
+    if want in ("open", "both", "all"):
         reports.append(("open-order", build_open_order_report(ea)))
-    if args.only in ("probability", "both"):
+    if want in ("probability", "both", "all"):
         reports.append(("probability", build_probability_report(h, p, ea)))
+    if want in ("indicator", "both", "all"):
+        reports.append(("indicator-match", build_indicator_match_report(ea)))
 
     for name, text in reports:
         print(f"===== {name} =====")
