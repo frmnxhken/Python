@@ -447,6 +447,13 @@ VOID runs) and never fires in the Strategy Tester. So notifications live entirel
 - **Start it:** `.\\venv\\Scripts\\python.exe -m brain.notify.open_orders --loop --interval 5
   --channel webhook --webhook-url <vps>/notify --webhook-token <secret> --prime` (run from
   `venv`, not `.venv-lora`).
+- **Transaction format (2026-12-24):** every WA transaction/message starts with one of
+  `Pattern bot open`, `Harmonic bot open`, `Volume bot open` (`brain/notify/bot_labels.py`,
+  keyed by magic: Pattern `123456/123457/123458`, Harmonic `223460/223461`, Volume `223462`).
+  The watcher watches Pattern + Harmonic position magics; Harmonic/Volume are scan-only /
+  analysis-only (their "open" rows are logged candidates/analysis, not fills). All three
+  report messages and the gateway `/order` formatter use the same labels; the two research
+  EA CSVs append a `bot` column. PatternBot EA and hash `52cb3372828cca11` untouched.
 - **Local `.env` (PC):** `brain/notify/open_orders.py` and `brain/notify/pattern_report.py`
   auto-load `MQL5/Scripts/Python/.env` (gitignored) for `WA_WEBHOOK_URL` / `WA_WEBHOOK_TOKEN`;
   you can set them there instead of exporting in PowerShell. Do not commit secrets.
