@@ -3,7 +3,31 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-MAGIC_LAYERS = {123456: "CORE", 123457: "SCALP", 123458: "HEDGE"}
+MAGIC_LAYERS = {
+    123456: "CORE", 123457: "SCALP", 123458: "HEDGE",
+    223460: "HARMONIC", 223461: "HARMONIC", 223462: "VOLUME",
+}
+BOT_OPEN_LABELS = {
+    "pattern": "Pattern bot open",
+    "harmonic": "Harmonic bot open",
+    "volume": "Volume bot open",
+}
+MAGIC_BOT = {
+    123456: "pattern", 123457: "pattern", 123458: "pattern",
+    223460: "harmonic", 223461: "harmonic", 223462: "volume",
+}
+
+
+def bot_open_label(order: dict) -> str:
+    """Resolve '<Bot> bot open' from an explicit bot key or magic."""
+    key = str(order.get("bot") or "").strip().lower()
+    if key in BOT_OPEN_LABELS:
+        return BOT_OPEN_LABELS[key]
+    try:
+        magic = int(order.get("magic") or 0)
+    except (TypeError, ValueError):
+        magic = 0
+    return BOT_OPEN_LABELS.get(MAGIC_BOT.get(magic), f"Unknown bot open (magic {magic})")
 
 
 def _f(value, digits: int = 2, fallback: str = "-") -> str:
@@ -25,7 +49,7 @@ def format_order(order: dict) -> str:
     layer = order.get("layer") or MAGIC_LAYERS.get(int(order.get("magic") or 0), "")
     stamp = order.get("time") or datetime.now(timezone.utc).strftime("%Y.%m.%d %H:%M:%S")
 
-    lines = ["PatternBot OPEN"]
+    lines = [bot_open_label(order)]
     if order.get("account"):
         lines[0] += f" | {order['account']}"
     lines.append(f"{symbol}  {side}  {lot}")

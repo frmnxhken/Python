@@ -1,4 +1,4 @@
-"""WhatsApp notification watcher for PatternBot open positions.
+"""WhatsApp notification watcher for Pattern/Harmonic/Volume bot open positions.
 
 Why this is a Python sidecar and not EA code
 --------------------------------------------
@@ -67,8 +67,17 @@ except Exception:
 DEFAULT_LOG = MQL5_ROOT / "Files" / "PatternBot_DemoForward.csv"
 DEFAULT_STATE = Path(__file__).resolve().parent / "state.json"
 
-MAGIC_LAYERS = {123456: "CORE", 123457: "SCALP", 123458: "HEDGE"}
-DEFAULT_MAGICS = tuple(MAGIC_LAYERS)
+try:
+    from .bot_labels import WATCH_MAGICS, bot_open_label
+except ImportError:                                     # run from another cwd
+    sys.path.insert(0, str(ROOT))
+    from brain.notify.bot_labels import WATCH_MAGICS, bot_open_label
+
+MAGIC_LAYERS = {
+    123456: "CORE", 123457: "SCALP", 123458: "HEDGE",
+    223460: "HARMONIC", 223461: "HARMONIC", 223462: "VOLUME",
+}
+DEFAULT_MAGICS = WATCH_MAGICS
 
 TS_FORMAT = "%Y.%m.%d %H:%M:%S"
 
@@ -274,8 +283,8 @@ def reason_text(ctx: Context | None, side: str) -> str:
 # message
 # --------------------------------------------------------------------------- #
 def format_message(pos, reason: str = "", account: int | None = None,
-                   digits: int = 2) -> str:
-    """Build the WhatsApp body: lot, side, open, SL, TP, ticket, optional reason."""
+                   digits: int = 2, bot: str | None = None) -> str:
+    """Build the WhatsApp body: '<Bot> bot open', lot, side, open, SL, TP, ticket, reason."""
     side = _side(pos.type)
     open_px = float(pos.price_open)
     sl, tp = float(pos.sl), float(pos.tp)
@@ -283,7 +292,7 @@ def format_message(pos, reason: str = "", account: int | None = None,
     layer = _layer(pos.magic)
     when = _utc_naive(pos.time).strftime(TS_FORMAT)
 
-    lines = ["PatternBot OPEN"]
+    lines = [bot_open_label(getattr(pos, "magic", None), bot)]
     if account:
         lines[0] += f" | {account}"
     lines.append(f"{pos.symbol}  {side}  {lot:.2f}")
@@ -320,7 +329,7 @@ def format_startup_message(info, args) -> str:
     balance = getattr(info, "balance", None)
     equity = getattr(info, "equity", None)
 
-    lines = ["PatternBot WATCHER START"]
+    lines = ["Pattern / Harmonic / Volume bot open | WATCHER START"]
     if args.account_label:
         lines[0] += f" | {args.account_label}"
     acct = str(login)
@@ -536,7 +545,7 @@ def prime(mt5, args, sent: set[str]) -> None:
 
 
 def selftest(args) -> int:
-    """Format a fake SELL and either print it or push it through the channel."""
+    """Format sample '<Bot> bot open' messages for all three bots."""
     class _Pos:
         ticket = 210012345
         symbol = "XAUUSD"
@@ -556,26 +565,29 @@ def selftest(args) -> int:
         print(f"csv rows read: {len(rows)} ({args.log})")
     ctx = build_context(rows, _utc_naive(_Pos.time), lookback_min=args.reason_lookback)
     reason = reason_text(ctx, _side(_Pos.type))
-    msg = format_message(_Pos(), reason, account=args.account_label or "SELFTEST",
-                         digits=args.digits)
-    print("--- message ---")
-    print(msg)
     print(f"--- reason {'found' if reason else 'empty (no nearby EA rows)'} ---")
-    if not args.send_test:
-        return 0
-    try:
-        deliver(msg, args)
-    except SendError as exc:
-        print(f"delivery FAILED via {args.channel}: {exc}")
-        return 1
-    print(f"delivery OK via {args.channel}")
+    for bot, magic in (("pattern", 123456), ("harmonic", 223461), ("volume", 223462)):
+        pos = _Pos()
+        pos.magic = magic
+        pos.ticket = 210012345 + magic - 123456
+        msg = format_message(pos, reason, account=args.account_label or "SELFTEST",
+                             digits=args.digits, bot=bot)
+        print(f"--- {bot} message ---")
+        print(msg)
+        if args.send_test:
+            try:
+                deliver(msg, args)
+            except SendError as exc:
+                print(f"delivery FAILED via {args.channel}: {exc}")
+                return 1
+            print(f"delivery OK via {args.channel}")
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        description="Send a WhatsApp/other notification for each PatternBot "
-                    "position as it opens (no EA changes).")
+        description="Send a WhatsApp/other '<Bot> bot open' notification for each "
+                    "Pattern/Harmonic/Volume position as it opens (no PatternBot changes).")
     ap.add_argument("--once", action="store_true", help="check once and exit")
     ap.add_argument("--loop", action="store_true", help="poll until Ctrl+C")
     ap.add_argument("--interval", type=float, default=5.0,
@@ -587,7 +599,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--state", default=str(DEFAULT_STATE),
                     help="dedupe file (default: %(default)s)")
     ap.add_argument("--magic", default=",".join(str(m) for m in DEFAULT_MAGICS),
-                    help="comma-separated magics to watch (default: all three)")
+                    help="comma-separated magics to watch (default: Pattern + Harmonic)")
     ap.add_argument("--account", type=int, default=None,
                     help="required MT5 login; refuses to run on another account")
     ap.add_argument("--account-label", default=None,

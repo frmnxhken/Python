@@ -2,11 +2,16 @@
 Build and send a WhatsApp report combining:
 - PatternBot validated reference + local log summary
 - Harmonic EA log fields (HarmonicBotResearch.csv / HarmonicBot.csv)
+- Volume EA analysis fields (VolumeBotResearch.csv)
 - Harmonic scan reach probability (harmonic_scan.csv)
 
-Sends as SEPARATE WhatsApp messages (separate chats):
+Every transaction line is labelled 'Pattern bot open', 'Harmonic bot open' or
+'Volume bot open' (see brain/notify/bot_labels.py).
+
+Sends as SEPARATE WhatsApp messages:
   1) Open-order / active-signal report
   2) Probability / pattern report
+  3) Indicator-match report
 
 Sends via VPS gateway webhook (PC -> VPS -> WhatsApp). No direct WA from PC.
 No trading. No model changes.
@@ -41,6 +46,16 @@ FILES = ROOT.parent.parent / "Files"
 HARMONIC_CSV = FILES / "harmonic_scan.csv"
 HARMONIC_EA_CSV = FILES / "HarmonicBotResearch.csv"
 HARMONIC_EA_CSV_FALLBACK = FILES / "HarmonicBot.csv"
+VOLUME_EA_CSV = FILES / "VolumeBotResearch.csv"
+
+try:
+    from .bot_labels import BOT_OPEN_LABELS
+except ImportError:
+    from brain.notify.bot_labels import BOT_OPEN_LABELS
+
+LBL_PATTERN = BOT_OPEN_LABELS["pattern"]
+LBL_HARMONIC = BOT_OPEN_LABELS["harmonic"]
+LBL_VOLUME = BOT_OPEN_LABELS["volume"]
 
 # Frozen validated baseline (AGENTS.md) - reference only, not a live claim.
 PATTERNBOT_BASELINE = {
@@ -149,7 +164,12 @@ def load_patternbot(files_dir: Path) -> dict:
     decisions = buys = sells = 0
     tp = sl = fills = 0
     rows_n = 0
-    with path.open("r", encoding="utf-8", errors="replace", newline="") as f:
+    try:
+        fh = path.open("r", encoding="utf-8", errors="replace", newline="")
+    except PermissionError:
+        # PatternBot holds its CSV with FILE_SHARE_WRITE (no read sharing) while attached.
+        return {"ok": False, "reason": f"{path.name} is locked by the EA (no read sharing)"}
+    with fh as f:
         reader = csv.reader(f)
         for row in reader:
             if not row:
@@ -234,6 +254,76 @@ def load_harmonic_ea_log(path: Path, fallback: Path) -> dict:
     return {"ok": True, "file": str(src), "rows": out, "n": len(out)}
 
 
+def load_volume_ea_log(path: Path) -> dict:
+    """Load VolumeBotResearch.csv (analysis-only, closed candles, no orders)."""
+    if not path.exists():
+        return {"ok": False, "reason": f"missing {path.name}"}
+    try:
+        rows = _read_csv_rows(path)
+    except PermissionError:
+        return {"ok": False, "reason": f"{path.name} is locked by the EA"}
+    if not rows:
+        return {"ok": True, "file": str(path), "rows": [], "n": 0}
+    return {"ok": True, "file": str(path), "rows": rows, "n": len(rows)}
+
+
+def _volume_stats(vol: dict) -> dict | None:
+    if not vol.get("ok") or not vol.get("rows"):
+        return None
+    rows = vol["rows"]
+    def dist(key):
+        d: dict[str, int] = {}
+        for r in rows:
+            v = str(r.get(key, "")).strip() or "-"
+            d[v] = d.get(v, 0) + 1
+        return dict(sorted(d.items(), key=lambda kv: (-kv[1], kv[0])))
+    def avg(key):
+        vals = [_safe_float(r.get(key, "")) for r in rows
+                if str(r.get(key, "")).strip() != ""]
+        return (sum(vals) / len(vals)) if vals else None
+    actionable = [r for r in rows
+                  if not str(r.get("bias", "")).strip().lower().startswith("no_trade")]
+    return {
+        "n": len(rows),
+        "trend": dist("trend"),
+        "rvol_class": dist("rvol_class"),
+        "mfi_class": dist("mfi_class"),
+        "bias": dist("bias"),
+        "avg_rvol": avg("rvol"),
+        "avg_mfi": avg("mfi"),
+        "breakouts": sum(1 for r in rows if str(r.get("breakout", "")) == "1"),
+        "divergences": sum(1 for r in rows if str(r.get("divergence", "")) == "1"),
+        "climaxes": sum(1 for r in rows if str(r.get("climax", "")) == "1"),
+        "news_flags": sum(1 for r in rows if str(r.get("news_high_risk", "")) == "1"),
+        "actionable": actionable,
+        "last": rows[-1],
+    }
+
+
+def _fmt_volume_line(r: dict) -> str:
+    parts = [
+        f"{r.get('bar_time') or r.get('time', '')} {r.get('symbol', '')} {r.get('tf', '')}",
+        f"trend={r.get('trend', '-')}",
+        f"RVOL={r.get('rvol', '-')} ({r.get('rvol_class', '-')})",
+        f"OBV={r.get('obv', '-')}",
+        f"MFI={r.get('mfi', '-')} ({r.get('mfi_class', '-')})",
+        f"S={r.get('support', '-')} R={r.get('resistance', '-')}",
+        f"bias={r.get('bias', '-')}",
+        f"invalid={r.get('invalidation', '-')}",
+    ]
+    if str(r.get("breakout", "0")) == "1":
+        parts.append(f"breakout={r.get('breakout_dir', '-')}@{r.get('breakout_level', '-')}")
+    if str(r.get("divergence", "0")) == "1":
+        parts.append(f"div={r.get('divergence_type', '-')}")
+    if str(r.get("climax", "0")) == "1":
+        parts.append("climax=1")
+    if str(r.get("news_high_risk", "0")) == "1":
+        parts.append("news_risk=1")
+    if r.get("note"):
+        parts.append(str(r["note"]))
+    return " | ".join(parts)
+
+
 def fmt_pct(v):
     return "n/a" if v is None else f"{v:.1f}%"
 
@@ -262,63 +352,87 @@ def _fmt_row_line(r: dict) -> str:
     return " | ".join(parts)
 
 
-def build_open_order_report(ea: dict) -> str:
-    lines = []
-    lines.append("HarmonicBotResearch - OPEN ORDER / SIGNAL REPORT")
-    lines.append("(research only, not promoted)")
+def build_open_order_report(ea: dict, p: dict | None = None, vol: dict | None = None) -> str:
+    """One report with every transaction prefixed by '<Bot> bot open'."""
+    lines = [
+        "Pattern / Harmonic / Volume bot open - OPEN ORDER / SIGNAL REPORT",
+        "PatternBot: validated baseline (demo) | Harmonic/Volume: research only, no promotion",
+        "",
+    ]
+
+    # 1) Pattern bot open
+    lines.append(f"[{LBL_PATTERN}]")
+    if p and p.get("ok"):
+        lines.append(
+            f"{LBL_PATTERN} | {Path(p['file']).name} rows={p['rows']} "
+            f"decisions={p['decisions']} (B{p['buys']}/S{p['sells']}) "
+            f"fills={p['fills']} TP={p['tp_hits']} SL={p['sl_hits']}"
+        )
+    elif p:
+        lines.append(f"{LBL_PATTERN} | {p.get('reason', 'no PatternBot log')}")
+    else:
+        lines.append(f"{LBL_PATTERN} | no PatternBot log")
     lines.append("")
+
+    # 2) Harmonic bot open
+    lines.append(f"[{LBL_HARMONIC}]")
     if not ea.get("ok"):
-        lines.append(f"EA log: {ea.get('reason','n/a')}")
-        lines.append("")
-        lines.append("No open-order/signal rows to report.")
-        return "\n".join(lines)
-
-    rows = ea.get("rows", [])
-    lines.append(f"EA log: {Path(ea['file']).name} | rows={ea.get('n',0)}")
-    # summarize by event
-    counts: dict[str, int] = {}
-    for r in rows:
-        ev = r.get("event", "?")
-        counts[ev] = counts.get(ev, 0) + 1
-    if counts:
-        summary = ", ".join(f"{k}:{v}" for k, v in sorted(counts.items()))
-        lines.append(f"Events: {summary}")
-
-    open_orders = [r for r in rows if r.get("event") == "ORDER_PLACED"]
-    candidates = [r for r in rows if r.get("event") == "CANDIDATE"]
-    skips = [r for r in rows if r.get("event") in ("SKIP", "ORDER_FAIL")]
-
-    lines.append("")
-    lines.append(f"[Open/Placed orders] ({len(open_orders)})")
-    if open_orders:
+        lines.append(f"{LBL_HARMONIC} | {ea.get('reason', 'n/a')}")
+    else:
+        rows = ea.get("rows", [])
+        lines.append(f"{LBL_HARMONIC} | log={Path(ea['file']).name} rows={ea.get('n', 0)}")
+        counts: dict[str, int] = {}
+        for r in rows:
+            ev = r.get("event", "?")
+            counts[ev] = counts.get(ev, 0) + 1
+        if counts:
+            lines.append("Events: " + ", ".join(f"{k}:{v}" for k, v in sorted(counts.items())))
+        open_orders = [r for r in rows if r.get("event") == "ORDER_PLACED"]
+        candidates = [r for r in rows if r.get("event") == "CANDIDATE"]
+        skips = [r for r in rows if r.get("event") in ("SKIP", "ORDER_FAIL")]
+        lines.append(f"Placed orders ({len(open_orders)}):")
         for r in open_orders[-10:]:
-            lines.append("- " + _fmt_row_line(r))
-    else:
-        lines.append("- none")
-
-    lines.append("")
-    lines.append(f"[Latest candidates/signals] ({len(candidates)})")
-    if candidates:
+            lines.append("- " + LBL_HARMONIC + " | " + _fmt_row_line(r))
+        if not open_orders:
+            lines.append("- none")
+        lines.append(f"Latest candidates/signals ({len(candidates)}):")
         for r in candidates[-5:]:
-            lines.append("- " + _fmt_row_line(r))
+            lines.append("- " + LBL_HARMONIC + " | " + _fmt_row_line(r))
+        if not candidates:
+            lines.append("- none")
+        if skips:
+            lines.append(f"Skips/fails ({len(skips)}):")
+            for r in skips[-5:]:
+                lines.append("- " + LBL_HARMONIC + " | " + _fmt_row_line(r))
+    lines.append("")
+
+    # 3) Volume bot open (analysis only - no orders by design)
+    lines.append(f"[{LBL_VOLUME}]")
+    vstats = _volume_stats(vol or {})
+    if vstats is None:
+        lines.append(f"{LBL_VOLUME} | {(vol or {}).get('reason', 'no VolumeBotResearch log')}")
     else:
-        lines.append("- none")
-
-    if skips:
-        lines.append("")
-        lines.append(f"[Skips/fails] ({len(skips)})")
-        for r in skips[-5:]:
-            lines.append("- " + _fmt_row_line(r))
-
+        lines.append(
+            f"{LBL_VOLUME} | log={Path(vol['file']).name} rows={vstats['n']} "
+            f"actionable={len(vstats['actionable'])} (analysis only, no orders)"
+        )
+        actionable = vstats["actionable"][-5:]
+        if actionable:
+            for r in actionable:
+                lines.append("- " + LBL_VOLUME + " | " + _fmt_volume_line(r))
+        else:
+            last = vstats["last"]
+            lines.append("- " + LBL_VOLUME + " | " + _fmt_volume_line(last))
+            lines.append("  (latest closed-candle analysis; no actionable bias yet)")
     lines.append("")
     lines.append("Route: PC -> VPS gateway -> WhatsApp (no direct WA from PC).")
     return "\n".join(lines)
 
 
-def build_probability_report(h: dict, p: dict, ea: dict) -> str:
+def build_probability_report(h: dict, p: dict, ea: dict, vol: dict | None = None) -> str:
     lines = []
-    lines.append("HarmonicBotResearch - PROBABILITY / PATTERN REPORT")
-    lines.append("(research only, NOT promoted)")
+    lines.append("Pattern / Harmonic / Volume bot open - PROBABILITY / PATTERN REPORT")
+    lines.append("(Harmonic/Volume research only, NOT promoted)")
     lines.append("")
 
     b = PATTERNBOT_BASELINE
@@ -330,9 +444,9 @@ def build_probability_report(h: dict, p: dict, ea: dict) -> str:
     if b["trades"] > 0:
         lines.append(f"TP rate: {100.0*b['tp']/b['trades']:.1f}% | SL rate: {100.0*b['sl']/b['trades']:.1f}%")
     if p.get("ok"):
-        lines.append(f"Local log: {Path(p['file']).name} rows={p['rows']} decisions={p['decisions']} (B{p['buys']}/S{p['sells']}) fills={p['fills']}")
+        lines.append(f"{LBL_PATTERN} | {Path(p['file']).name} rows={p['rows']} decisions={p['decisions']} (B{p['buys']}/S{p['sells']}) fills={p['fills']}")
     else:
-        lines.append(f"Local log: {p.get('reason','n/a')}")
+        lines.append(f"{LBL_PATTERN} | {p.get('reason','n/a')}")
     lines.append("")
 
     lines.append("[Harmonic scan - reach probability]")
@@ -368,9 +482,20 @@ def build_probability_report(h: dict, p: dict, ea: dict) -> str:
             by_pat = dict(sorted(by_pat.items(), key=lambda kv: (-kv[1], kv[0])))
             lines.append("Candidate patterns: " + ", ".join(f"{k}:{v}" for k, v in list(by_pat.items())[:8]))
             last = cands[-1]
-            lines.append(f"Last candidate: {last.get('time')} {last.get('pattern')} {last.get('dir')} score={last.get('score')} rr={last.get('rr_tp2')} entry={last.get('entry')} sl={last.get('sl')} tp2={last.get('tp2')}")
+            lines.append(f"{LBL_HARMONIC} | {last.get('time')} {last.get('pattern')} {last.get('dir')} score={last.get('score')} rr={last.get('rr_tp2')} entry={last.get('entry')} sl={last.get('sl')} tp2={last.get('tp2')}")
         else:
             lines.append("No CANDIDATE rows yet (EA may be waiting for next closed bar).")
+
+    vstats = _volume_stats(vol or {})
+    lines.append("")
+    lines.append(f"[{LBL_VOLUME} - volume analysis]")
+    if vstats is None:
+        lines.append(f"{LBL_VOLUME} | {(vol or {}).get('reason', 'no VolumeBotResearch log')}")
+    else:
+        lines.append(f"{LBL_VOLUME} | rows={vstats['n']} | avg RVOL={fmt_num(vstats['avg_rvol'], 2)} avg MFI={fmt_num(vstats['avg_mfi'], 1)}")
+        lines.append(f"Trend: {vstats['trend']} | RVOL: {vstats['rvol_class']} | MFI: {vstats['mfi_class']}")
+        lines.append(f"Bias: {vstats['bias']} | breakouts={vstats['breakouts']} divergences={vstats['divergences']} climaxes={vstats['climaxes']}")
+        lines.append("Analysis only (no orders); thresholds are starting points, not validated.")
 
     lines.append("")
     lines.append("Route: PC -> VPS gateway -> WhatsApp (no direct WA from PC).")
@@ -385,10 +510,10 @@ def _pct_bool(rows: list[dict], key: str) -> float | None:
     return 100.0 * sum(1 for v in vals if v in ("1", "true", "TRUE", "yes")) / len(vals)
 
 
-def build_indicator_match_report(ea: dict) -> str:
+def build_indicator_match_report(ea: dict, vol: dict | None = None) -> str:
     lines = []
-    lines.append("HarmonicBotResearch - INDICATOR MATCH % REPORT")
-    lines.append("(research only, not promoted)")
+    lines.append("Pattern / Harmonic / Volume bot open - INDICATOR MATCH % REPORT")
+    lines.append("(Harmonic/Volume research only, not promoted)")
     lines.append("")
     lines.append("Trend basis: structure (HH/HL=UP, LH/LL=DOWN, else RANGE)")
     lines.append("Indicators: trend + harmonic score + volume spike + candle confirmation")
@@ -403,41 +528,50 @@ def build_indicator_match_report(ea: dict) -> str:
 
     if not cands:
         lines.append("No CANDIDATE rows yet (wait for next closed bar).")
-        return "\n".join(lines)
+    else:
+        # overall match rates
+        trend_pct = _pct_bool(cands, "trend_ok")
+        harm_pct = _pct_bool(cands, "harmonic_ok")
+        vol_pct = _pct_bool(cands, "volume_ok")
+        candle_pct = _pct_bool(cands, "candle_ok")
+        # avg total match %
+        match_vals = [_safe_float(r.get("match_pct", "")) for r in cands if str(r.get("match_pct", "")).strip() != ""]
+        avg_match = (sum(match_vals) / len(match_vals)) if match_vals else None
+        avg_score = None
+        score_vals = [_safe_float(r.get("score_pct", "")) for r in cands if str(r.get("score_pct", "")).strip() != ""]
+        if score_vals:
+            avg_score = sum(score_vals) / len(score_vals)
 
-    # overall match rates
-    trend_pct = _pct_bool(cands, "trend_ok")
-    harm_pct = _pct_bool(cands, "harmonic_ok")
-    vol_pct = _pct_bool(cands, "volume_ok")
-    candle_pct = _pct_bool(cands, "candle_ok")
-    # avg total match %
-    match_vals = [_safe_float(r.get("match_pct", "")) for r in cands if str(r.get("match_pct", "")).strip() != ""]
-    avg_match = (sum(match_vals) / len(match_vals)) if match_vals else None
-    avg_score = None
-    score_vals = [_safe_float(r.get("score_pct", "")) for r in cands if str(r.get("score_pct", "")).strip() != ""]
-    if score_vals:
-        avg_score = sum(score_vals) / len(score_vals)
+        lines.append("")
+        lines.append("[Per-indicator match rate across candidates]")
+        lines.append(f"Trend aligned: {fmt_pct(trend_pct)}")
+        lines.append(f"Harmonic score pass: {fmt_pct(harm_pct)}" + (f" (avg score {fmt_num(avg_score,1)}%)" if avg_score is not None else ""))
+        lines.append(f"Volume spike: {fmt_pct(vol_pct)} (tick-volume SMA spike)")
+        lines.append(f"Candle confirmation: {fmt_pct(candle_pct)}")
+        lines.append(f"Average total match: {fmt_num(avg_match,1)}%" if avg_match is not None else "Average total match: n/a")
+
+        # last candidates detail
+        lines.append("")
+        lines.append("[Latest candidates (indicator breakdown)]")
+        for r in cands[-5:]:
+            t = r.get("time", "")
+            pat = r.get("pattern", "-")
+            side = r.get("dir", "-")
+            trend = r.get("trend", "-")
+            mp = r.get("match_pct", "-")
+            mc = r.get("match_count", "-")
+            lines.append(f"- {LBL_HARMONIC} | {t} {pat} {side} | trend={trend} | match={mp}% ({mc}/4)")
+            lines.append(f"  trend_ok={r.get('trend_ok','-')} harmonic_ok={r.get('harmonic_ok','-')} volume_ok={r.get('volume_ok','-')} candle_ok={r.get('candle_ok','-')} score={r.get('score_pct','-')}% vol_ratio={r.get('volume_ratio','-')}")
 
     lines.append("")
-    lines.append("[Per-indicator match rate across candidates]")
-    lines.append(f"Trend aligned: {fmt_pct(trend_pct)}")
-    lines.append(f"Harmonic score pass: {fmt_pct(harm_pct)}" + (f" (avg score {fmt_num(avg_score,1)}%)" if avg_score is not None else ""))
-    lines.append(f"Volume spike: {fmt_pct(vol_pct)} (tick-volume SMA spike)")
-    lines.append(f"Candle confirmation: {fmt_pct(candle_pct)}")
-    lines.append(f"Average total match: {fmt_num(avg_match,1)}%" if avg_match is not None else "Average total match: n/a")
-
-    # last candidates detail
-    lines.append("")
-    lines.append("[Latest candidates (indicator breakdown)]")
-    for r in cands[-5:]:
-        t = r.get("time", "")
-        pat = r.get("pattern", "-")
-        side = r.get("dir", "-")
-        trend = r.get("trend", "-")
-        mp = r.get("match_pct", "-")
-        mc = r.get("match_count", "-")
-        lines.append(f"- {t} {pat} {side} | trend={trend} | match={mp}% ({mc}/4)")
-        lines.append(f"  trend_ok={r.get('trend_ok','-')} harmonic_ok={r.get('harmonic_ok','-')} volume_ok={r.get('volume_ok','-')} candle_ok={r.get('candle_ok','-')} score={r.get('score_pct','-')}% vol_ratio={r.get('volume_ratio','-')}")
+    lines.append(f"[{LBL_VOLUME} - indicator readings]")
+    vstats = _volume_stats(vol or {})
+    if vstats is None:
+        lines.append(f"{LBL_VOLUME} | {(vol or {}).get('reason', 'no VolumeBotResearch log')}")
+    else:
+        lines.append(f"{LBL_VOLUME} | rows={vstats['n']} | trend={vstats['trend']}")
+        lines.append(f"RVOL class: {vstats['rvol_class']} | MFI class: {vstats['mfi_class']}")
+        lines.append("Measures: RVOL20 high>=1.5 low<=0.7, OBV, MFI(14) OB>80 OS<20 (tick-volume proxy).")
 
     lines.append("")
     lines.append("Note: tick volume is a proxy on XAUUSD (MT5). Research only, not validated.")
@@ -455,6 +589,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Send HarmonicBotResearch open-order + probability reports to WhatsApp via VPS gateway")
     ap.add_argument("--harmonic", default=str(HARMONIC_CSV), help="harmonic_scan.csv path")
     ap.add_argument("--ea-log", default=str(HARMONIC_EA_CSV), help="HarmonicBotResearch CSV log")
+    ap.add_argument("--volume-log", default=str(VOLUME_EA_CSV), help="VolumeBotResearch CSV log")
     ap.add_argument("--files-dir", default=str(FILES), help="MQL5 Files dir")
     ap.add_argument("--channel", default=os.environ.get("REPORT_CHANNEL", "webhook"),
                     choices=sorted(CHANNELS))
@@ -468,15 +603,16 @@ def main(argv=None) -> int:
     h = load_harmonic_scan(Path(args.harmonic))
     p = load_patternbot(Path(args.files_dir))
     ea = load_harmonic_ea_log(Path(args.ea_log), HARMONIC_EA_CSV_FALLBACK)
+    vol = load_volume_ea_log(Path(args.volume_log))
 
     want = args.only
     reports = []
     if want in ("open", "both", "all"):
-        reports.append(("open-order", build_open_order_report(ea)))
+        reports.append(("open-order", build_open_order_report(ea, p, vol)))
     if want in ("probability", "both", "all"):
-        reports.append(("probability", build_probability_report(h, p, ea)))
+        reports.append(("probability", build_probability_report(h, p, ea, vol)))
     if want in ("indicator", "both", "all"):
-        reports.append(("indicator-match", build_indicator_match_report(ea)))
+        reports.append(("indicator-match", build_indicator_match_report(ea, vol)))
 
     for name, text in reports:
         print(f"===== {name} =====")
