@@ -301,27 +301,26 @@ def _volume_stats(vol: dict) -> dict | None:
 
 
 def _fmt_volume_line(r: dict) -> str:
-    parts = [
-        f"{r.get('bar_time') or r.get('time', '')} {r.get('symbol', '')} {r.get('tf', '')}",
-        f"trend={r.get('trend', '-')}",
-        f"RVOL={r.get('rvol', '-')} ({r.get('rvol_class', '-')})",
-        f"OBV={r.get('obv', '-')}",
-        f"MFI={r.get('mfi', '-')} ({r.get('mfi_class', '-')})",
-        f"S={r.get('support', '-')} R={r.get('resistance', '-')}",
-        f"bias={r.get('bias', '-')}",
-        f"invalid={r.get('invalidation', '-')}",
-    ]
+    """Compact multi-line block for WA mobile (one fact per line)."""
+    head = f"{r.get('bar_time') or r.get('time', '')} {r.get('symbol', '')} {r.get('tf', '')}".strip()
+    line1 = f"trend={r.get('trend', '-')} bias={r.get('bias', '-')}"
+    line2 = f"RVOL={r.get('rvol', '-')}({r.get('rvol_class', '-')}) MFI={r.get('mfi', '-')}({r.get('mfi_class', '-')})"
+    line3 = f"OBV={r.get('obv', '-')} S={r.get('support', '-') or '-'} R={r.get('resistance', '-') or '-'}"
+    extras = []
     if str(r.get("breakout", "0")) == "1":
-        parts.append(f"breakout={r.get('breakout_dir', '-')}@{r.get('breakout_level', '-')}")
+        extras.append(f"breakout={r.get('breakout_dir', '-')}@{r.get('breakout_level', '-')}")
     if str(r.get("divergence", "0")) == "1":
-        parts.append(f"div={r.get('divergence_type', '-')}")
+        extras.append(f"div={r.get('divergence_type', '-')}")
     if str(r.get("climax", "0")) == "1":
-        parts.append("climax=1")
+        extras.append("climax=1")
     if str(r.get("news_high_risk", "0")) == "1":
-        parts.append("news_risk=1")
+        extras.append("news_risk=1")
+    out = [head, line1, line2, line3]
+    if extras:
+        out.append(" ".join(extras))
     if r.get("note"):
-        parts.append(str(r["note"]))
-    return " | ".join(parts)
+        out.append(f"note={r['note']}")
+    return "\n  ".join(out)
 
 
 def fmt_pct(v):
@@ -355,19 +354,20 @@ def _fmt_row_line(r: dict) -> str:
 def build_open_order_report(ea: dict, p: dict | None = None, vol: dict | None = None) -> str:
     """One report with every transaction prefixed by '<Bot> bot open'."""
     lines = [
-        "Pattern / Harmonic / Volume bot open - OPEN ORDER / SIGNAL REPORT",
-        "PatternBot: validated baseline (demo) | Harmonic/Volume: research only, no promotion",
+        "OPEN ORDER / SIGNAL REPORT",
+        f"{LBL_PATTERN} | {LBL_HARMONIC} | {LBL_VOLUME}",
+        "PatternBot demo baseline",
+        "Harmonic/Volume research only",
         "",
     ]
 
     # 1) Pattern bot open
     lines.append(f"[{LBL_PATTERN}]")
     if p and p.get("ok"):
-        lines.append(
-            f"{LBL_PATTERN} | {Path(p['file']).name} rows={p['rows']} "
-            f"decisions={p['decisions']} (B{p['buys']}/S{p['sells']}) "
-            f"fills={p['fills']} TP={p['tp_hits']} SL={p['sl_hits']}"
-        )
+        lines.append(f"{LBL_PATTERN}")
+        lines.append(f"log: {Path(p['file']).name}")
+        lines.append(f"rows={p['rows']} decisions={p['decisions']} (B{p['buys']}/S{p['sells']})")
+        lines.append(f"fills={p['fills']} TP={p['tp_hits']} SL={p['sl_hits']}")
     elif p:
         lines.append(f"{LBL_PATTERN} | {p.get('reason', 'no PatternBot log')}")
     else:
@@ -380,7 +380,9 @@ def build_open_order_report(ea: dict, p: dict | None = None, vol: dict | None = 
         lines.append(f"{LBL_HARMONIC} | {ea.get('reason', 'n/a')}")
     else:
         rows = ea.get("rows", [])
-        lines.append(f"{LBL_HARMONIC} | log={Path(ea['file']).name} rows={ea.get('n', 0)}")
+        lines.append(f"{LBL_HARMONIC}")
+        lines.append(f"log: {Path(ea['file']).name}")
+        lines.append(f"rows={ea.get('n', 0)}")
         counts: dict[str, int] = {}
         for r in rows:
             ev = r.get("event", "?")
@@ -412,27 +414,30 @@ def build_open_order_report(ea: dict, p: dict | None = None, vol: dict | None = 
     if vstats is None:
         lines.append(f"{LBL_VOLUME} | {(vol or {}).get('reason', 'no VolumeBotResearch log')}")
     else:
-        lines.append(
-            f"{LBL_VOLUME} | log={Path(vol['file']).name} rows={vstats['n']} "
-            f"actionable={len(vstats['actionable'])} (analysis only, no orders)"
-        )
+        lines.append(f"{LBL_VOLUME}")
+        lines.append(f"log: {Path(vol['file']).name}")
+        lines.append(f"rows={vstats['n']} actionable={len(vstats['actionable'])}")
+        lines.append("(analysis only, no orders)")
         actionable = vstats["actionable"][-5:]
         if actionable:
             for r in actionable:
-                lines.append("- " + LBL_VOLUME + " | " + _fmt_volume_line(r))
+                lines.append("- " + LBL_VOLUME)
+                lines.append("  " + _fmt_volume_line(r))
         else:
             last = vstats["last"]
-            lines.append("- " + LBL_VOLUME + " | " + _fmt_volume_line(last))
+            lines.append("- " + LBL_VOLUME)
+            lines.append("  " + _fmt_volume_line(last))
             lines.append("  (latest closed-candle analysis; no actionable bias yet)")
     lines.append("")
-    lines.append("Route: PC -> VPS gateway -> WhatsApp (no direct WA from PC).")
+    lines.append("Route: PC -> VPS -> WhatsApp")
     return "\n".join(lines)
 
 
 def build_probability_report(h: dict, p: dict, ea: dict, vol: dict | None = None) -> str:
     lines = []
-    lines.append("Pattern / Harmonic / Volume bot open - PROBABILITY / PATTERN REPORT")
-    lines.append("(Harmonic/Volume research only, NOT promoted)")
+    lines.append("PROBABILITY / PATTERN REPORT")
+    lines.append(f"{LBL_PATTERN} | {LBL_HARMONIC} | {LBL_VOLUME}")
+    lines.append("(Harmonic/Volume research only)")
     lines.append("")
 
     b = PATTERNBOT_BASELINE
@@ -444,7 +449,9 @@ def build_probability_report(h: dict, p: dict, ea: dict, vol: dict | None = None
     if b["trades"] > 0:
         lines.append(f"TP rate: {100.0*b['tp']/b['trades']:.1f}% | SL rate: {100.0*b['sl']/b['trades']:.1f}%")
     if p.get("ok"):
-        lines.append(f"{LBL_PATTERN} | {Path(p['file']).name} rows={p['rows']} decisions={p['decisions']} (B{p['buys']}/S{p['sells']}) fills={p['fills']}")
+        lines.append(f"{LBL_PATTERN}")
+        lines.append(f"log: {Path(p['file']).name}")
+        lines.append(f"rows={p['rows']} decisions={p['decisions']} (B{p['buys']}/S{p['sells']}) fills={p['fills']}")
     else:
         lines.append(f"{LBL_PATTERN} | {p.get('reason','n/a')}")
     lines.append("")
@@ -492,13 +499,18 @@ def build_probability_report(h: dict, p: dict, ea: dict, vol: dict | None = None
     if vstats is None:
         lines.append(f"{LBL_VOLUME} | {(vol or {}).get('reason', 'no VolumeBotResearch log')}")
     else:
-        lines.append(f"{LBL_VOLUME} | rows={vstats['n']} | avg RVOL={fmt_num(vstats['avg_rvol'], 2)} avg MFI={fmt_num(vstats['avg_mfi'], 1)}")
-        lines.append(f"Trend: {vstats['trend']} | RVOL: {vstats['rvol_class']} | MFI: {vstats['mfi_class']}")
-        lines.append(f"Bias: {vstats['bias']} | breakouts={vstats['breakouts']} divergences={vstats['divergences']} climaxes={vstats['climaxes']}")
+        lines.append(f"{LBL_VOLUME}")
+        lines.append(f"rows={vstats['n']}")
+        lines.append(f"avg RVOL={fmt_num(vstats['avg_rvol'], 2)} avg MFI={fmt_num(vstats['avg_mfi'], 1)}")
+        lines.append(f"Trend: {vstats['trend']}")
+        lines.append(f"RVOL: {vstats['rvol_class']}")
+        lines.append(f"MFI: {vstats['mfi_class']}")
+        lines.append(f"Bias: {vstats['bias']}")
+        lines.append(f"breakouts={vstats['breakouts']} div={vstats['divergences']} climax={vstats['climaxes']}")
         lines.append("Analysis only (no orders); thresholds are starting points, not validated.")
 
     lines.append("")
-    lines.append("Route: PC -> VPS gateway -> WhatsApp (no direct WA from PC).")
+    lines.append("Route: PC -> VPS -> WhatsApp")
     return "\n".join(lines)
 
 
@@ -512,8 +524,9 @@ def _pct_bool(rows: list[dict], key: str) -> float | None:
 
 def build_indicator_match_report(ea: dict, vol: dict | None = None) -> str:
     lines = []
-    lines.append("Pattern / Harmonic / Volume bot open - INDICATOR MATCH % REPORT")
-    lines.append("(Harmonic/Volume research only, not promoted)")
+    lines.append("INDICATOR MATCH % REPORT")
+    lines.append(f"{LBL_PATTERN} | {LBL_HARMONIC} | {LBL_VOLUME}")
+    lines.append("(Harmonic/Volume research only)")
     lines.append("")
     lines.append("Trend basis: structure (HH/HL=UP, LH/LL=DOWN, else RANGE)")
     lines.append("Indicators: trend + harmonic score + volume spike + candle confirmation")
@@ -569,13 +582,19 @@ def build_indicator_match_report(ea: dict, vol: dict | None = None) -> str:
     if vstats is None:
         lines.append(f"{LBL_VOLUME} | {(vol or {}).get('reason', 'no VolumeBotResearch log')}")
     else:
-        lines.append(f"{LBL_VOLUME} | rows={vstats['n']} | trend={vstats['trend']}")
-        lines.append(f"RVOL class: {vstats['rvol_class']} | MFI class: {vstats['mfi_class']}")
-        lines.append("Measures: RVOL20 high>=1.5 low<=0.7, OBV, MFI(14) OB>80 OS<20 (tick-volume proxy).")
+        lines.append(f"{LBL_VOLUME}")
+        lines.append(f"rows={vstats['n']}")
+        lines.append(f"trend={vstats['trend']}")
+        lines.append(f"RVOL class: {vstats['rvol_class']}")
+        lines.append(f"MFI class: {vstats['mfi_class']}")
+        lines.append("RVOL20 hi>=1.5 lo<=0.7")
+        lines.append("MFI(14) OB>80 OS<20 | OBV")
+        lines.append("(tick-volume proxy)")
 
     lines.append("")
-    lines.append("Note: tick volume is a proxy on XAUUSD (MT5). Research only, not validated.")
-    lines.append("Route: PC -> VPS gateway -> WhatsApp (no direct WA from PC).")
+    lines.append("Note: XAUUSD tick volume proxy.")
+    lines.append("Research only, not validated.")
+    lines.append("Route: PC -> VPS -> WhatsApp")
     return "\n".join(lines)
 
 def send_report(text: str, args) -> None:
