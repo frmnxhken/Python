@@ -11,6 +11,7 @@ same edit. Never overwrite earlier entries — append only.
 
 | Date / time | Change | File(s) touched | Result / status |
 |---|---|---|---|
+| 2026-12-24 | **Every transaction labelled `Pattern bot open` / `Harmonic bot open` / `Volume bot open`**: shared label map by magic; watcher now watches Pattern + Harmonic magics, all three WhatsApp report messages and the gateway order formatter use the exact labels; VolumeBotResearch.csv added to reports; Harmonic/Volume research EA CSVs append a `bot` column | `brain/notify/bot_labels.py` (new), `brain/notify/open_orders.py`, `brain/notify/pattern_report.py`, `brain/gateway/messages.py`, `MQL5/Experts/HarmonicBotResearch.mq5/.ex5`, `MQL5/Experts/VolumeBotResearch.mq5/.ex5`, `changelog.md` | **CODE OK / PUSHED `c73d161`** - py_compile PASS, watcher `--selftest` shows all 3 labels, report `--dry-run` shows all 3 sections, both EAs compile 0/0; frozen PatternBot / `52cb3372828cca11` untouched; Harmonic/Volume remain research-only (no promotion, no live deployment) |
 | 2026-12-19 | **Watcher auto-start + VPS dead-bot heartbeat watchdog**: added Windows startup scripts (`start_watcher.ps1/.cmd`, `register_startup_task.ps1`, `watcher.env.example.ps1`) and a VPS gateway heartbeat watchdog (`POST /heartbeat`, `/status`, timeout alert once then pause until recovery) plus watcher `--heartbeat*` options | `brain/notify/start_watcher.ps1` (new), `brain/notify/start_watcher.cmd` (new), `brain/notify/register_startup_task.ps1` (new), `brain/notify/watcher.env.example.ps1` (new), `brain/notify/open_orders.py`, `brain/gateway/wa_service.py`, `brain/gateway/README.md`, `brain/gateway/docker/wa.env.example`, `.gitignore`, `changelog.md` | **CODE OK (local, not committed)** - py_compile PASS; watcher selftest unchanged; gateway heartbeat smoke test PASS (dead alert sent once, watchdog paused until recovery heartbeat, then re-armed); no EA/preset/model change (`52cb3372828cca11` untouched) |
 | 2026-12-19 | **Plan logged: Fibonacci retracement + harmonic (XABCD/PRZ) scan-first candidate**: added `PLAN-2026-12-19-01` based on `HARMONIC_PATTERN.md` (confirmed swings only, ATR buffers, PRZ/confluence scoring, scan/calibration before any order mode) | `PLAN.md`, `changelog.md` | **PLAN ONLY (not implemented, not promoted)** - no EA/MQL5 code change; frozen baseline `52cb3372828cca11` untouched; no live deployment |
 | 2026-12-18 | **Watcher: TLS-interception escape hatch for Telegram/other HTTPS channels**: `NOTIFY_TLS_NO_VERIFY=1` opts into an unverified TLS context; `brain/gateway/channels.py` now routes all `urlopen` calls through one helper | `brain/gateway/channels.py`, `changelog.md` | **CODE OK (py_compile + selftest PASS)** - needed on the operator PC where an AV/proxy injects a self-signed root (`CERTIFICATE_VERIFY_FAILED: self-signed certificate in certificate chain`); default verification unchanged; proper fix remains `SSL_CERT_FILE` pointing at the proxy CA |
@@ -3742,3 +3743,43 @@ heartbeat re-armed.
 | Windows auto-start scripts + env template | `brain/notify/start_watcher.ps1`, `start_watcher.cmd`, `register_startup_task.ps1`, `watcher.env.example.ps1` | new, local config gitignored |
 | Docs/env/gitignore | `brain/gateway/README.md`, `brain/gateway/docker/wa.env.example`, `.gitignore` | updated |
 | EA / presets / frozen model | (none) | untouched, hash `52cb3372828cca11` |
+
+## 2026-12-24 - Transaction format: `Pattern / Harmonic / Volume bot open`
+
+**User request:** change the format of every transaction to add `Pattern/Harmonic/Volume bot open`.
+
+**Source / scope:** PC watcher + 3-message WhatsApp report (`PC -> VPS gateway -> WhatsApp`),
+gateway order formatter, and the two research EA CSV logs. `PatternBot.mq5` and the frozen
+baseline model `52cb3372828cca11` were **not** modified.
+
+**What changed:**
+- `brain/notify/bot_labels.py` (new): exact labels `Pattern bot open`, `Harmonic bot open`,
+  `Volume bot open`; maps magics `123456/123457/123458` -> pattern, `223460/223461` -> harmonic,
+  `223462` -> volume. Real position watching = `WATCH_MAGICS` (Pattern + Harmonic; Volume is
+  analysis-only and places no orders).
+- `brain/notify/open_orders.py`: every open-position message now starts with `<Bot> bot open`
+  instead of hardcoded `PatternBot OPEN`; default `--magic` includes Harmonic magics; startup
+  header updated; `--selftest` prints one sample for each of the three labels.
+- `brain/notify/pattern_report.py`: `VolumeBotResearch.csv` loaded and summarised; the
+  open-order report has `[Pattern bot open]`, `[Harmonic bot open]`, `[Volume bot open]` sections
+  and every transaction line carries its exact bot label; probability and indicator-match reports
+  also include the Volume readings and bot-open labels. Locked-CSV `PermissionError` handling
+  retained.
+- `brain/gateway/messages.py`: `/order` server-side formatter uses the same magic->label map.
+- `HarmonicBotResearch.mq5` / `VolumeBotResearch.mq5`: appended `"bot"` column (`Harmonic bot open`
+  / `Volume bot open`) to CSV header and `LogRow`.
+
+**Verification:** `py_compile` PASS on all 4 Python files; `open_orders --selftest` prints
+`Pattern bot open`, `Harmonic bot open`, `Volume bot open` headers; `pattern_report --dry-run`
+prints all 3 messages with all 3 bot sections; both EAs compile **0 errors / 0 warnings**.
+
+**Change summary table:**
+
+| Change | File(s) | Result |
+|---|---|---|
+| Shared bot-open label map | `brain/notify/bot_labels.py` (new) | exact labels + magic lookup |
+| Watcher message header + watched magics | `brain/notify/open_orders.py` | `<Bot> bot open` header; Pattern + Harmonic magics; selftest 3/3 |
+| 3 WA reports include Volume + bot labels | `brain/notify/pattern_report.py` | `--dry-run` PASS; locked-CSV fix retained |
+| Gateway `/order` formatter parity | `brain/gateway/messages.py` | same `<Bot> bot open` header |
+| Research EA CSV `bot` column | `MQL5/Experts/HarmonicBotResearch.mq5/.ex5`, `VolumeBotResearch.mq5/.ex5` | compile 0 errors / 0 warnings |
+| PatternBot EA / presets / frozen model | (none) | untouched, hash `52cb3372828cca11` |
