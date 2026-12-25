@@ -11,6 +11,7 @@ same edit. Never overwrite earlier entries — append only.
 
 | Date / time | Change | File(s) touched | Result / status |
 |---|---|---|---|
+| 2026-12-25 | **Python bot RSI thresholds changed**: SELL advice at/above 70, BUY advice at/below 30 (was 80/20, strict &gt;/&lt;) | `main.py`, `Indicators.py`, `changelog.md` | **CODE OK** - py_compile PASS; `RSI().signal(30/70)` returns BUY/SELL; MQL5 EA/PatternBot untouched |
 | 2026-12-24 | **Every transaction labelled `Pattern bot open` / `Harmonic bot open` / `Volume bot open`**: shared label map by magic; watcher now watches Pattern + Harmonic magics, all three WhatsApp report messages and the gateway order formatter use the exact labels; VolumeBotResearch.csv added to reports; Harmonic/Volume research EA CSVs append a `bot` column | `brain/notify/bot_labels.py` (new), `brain/notify/open_orders.py`, `brain/notify/pattern_report.py`, `brain/gateway/messages.py`, `MQL5/Experts/HarmonicBotResearch.mq5/.ex5`, `MQL5/Experts/VolumeBotResearch.mq5/.ex5`, `changelog.md` | **CODE OK / PUSHED `c73d161`** - py_compile PASS, watcher `--selftest` shows all 3 labels, report `--dry-run` shows all 3 sections, both EAs compile 0/0; frozen PatternBot / `52cb3372828cca11` untouched; Harmonic/Volume remain research-only (no promotion, no live deployment) |
 | 2026-12-19 | **Watcher auto-start + VPS dead-bot heartbeat watchdog**: added Windows startup scripts (`start_watcher.ps1/.cmd`, `register_startup_task.ps1`, `watcher.env.example.ps1`) and a VPS gateway heartbeat watchdog (`POST /heartbeat`, `/status`, timeout alert once then pause until recovery) plus watcher `--heartbeat*` options | `brain/notify/start_watcher.ps1` (new), `brain/notify/start_watcher.cmd` (new), `brain/notify/register_startup_task.ps1` (new), `brain/notify/watcher.env.example.ps1` (new), `brain/notify/open_orders.py`, `brain/gateway/wa_service.py`, `brain/gateway/README.md`, `brain/gateway/docker/wa.env.example`, `.gitignore`, `changelog.md` | **CODE OK (local, not committed)** - py_compile PASS; watcher selftest unchanged; gateway heartbeat smoke test PASS (dead alert sent once, watchdog paused until recovery heartbeat, then re-armed); no EA/preset/model change (`52cb3372828cca11` untouched) |
 | 2026-12-19 | **Plan logged: Fibonacci retracement + harmonic (XABCD/PRZ) scan-first candidate**: added `PLAN-2026-12-19-01` based on `HARMONIC_PATTERN.md` (confirmed swings only, ATR buffers, PRZ/confluence scoring, scan/calibration before any order mode) | `PLAN.md`, `changelog.md` | **PLAN ONLY (not implemented, not promoted)** - no EA/MQL5 code change; frozen baseline `52cb3372828cca11` untouched; no live deployment |
@@ -3783,3 +3784,22 @@ prints all 3 messages with all 3 bot sections; both EAs compile **0 errors / 0 w
 | Gateway `/order` formatter parity | `brain/gateway/messages.py` | same `<Bot> bot open` header |
 | Research EA CSV `bot` column | `MQL5/Experts/HarmonicBotResearch.mq5/.ex5`, `VolumeBotResearch.mq5/.ex5` | compile 0 errors / 0 warnings |
 | PatternBot EA / presets / frozen model | (none) | untouched, hash `52cb3372828cca11` |
+
+## 2026-12-25 - Python bot RSI thresholds
+
+**User request:** change RSI indicator to advise SELL at/above 70 and BUY at/below 30.
+
+**What changed:**
+- `Indicators.py`: `RSI` defaults `overbought=70`, `oversold=30`; `signal()` now uses `>=` / `<=`.
+- `main.py`: `RSI_OVERBOUGHT=70`, `RSI_OVERSOLD=30`; welcome/log text updated to "at/above" / "at/below".
+
+**Scope:** Python bot (`main.py` + `Indicators.py`) only. MQL5 `PatternBot.mq5` / `RsiLevels.mqh` and the frozen baseline (`52cb3372828cca11`) are untouched.
+
+**Verification:** `py_compile` PASS; `RSI().signal(30)==BUY`, `signal(70)==SELL`, `signal(50)==None`.
+
+**Change summary table:**
+
+| Change | File(s) | Result |
+|---|---|---|
+| RSI sell/buy thresholds 70/30 inclusive | `Indicators.py`, `main.py` | py_compile PASS, signal check PASS |
+| MQL5 EA / model / presets | (none) | untouched |

@@ -1,0 +1,12 @@
+Pattern Bot
+XAUUSD
+
+OPEN (BUY/SELL)
+
+LOT: <lot>
+PRICE: <price>
+SL: <sl_price>
+TP: <tp_price>
+
+
+<DATE_ORDER>

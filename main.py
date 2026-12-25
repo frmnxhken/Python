@@ -30,8 +30,8 @@ MIN_CONFIRMS = 2       # how many of M30 / D1 / W1 must confirm (0 = turn them o
 # RSI: absolute signal, no other confirmation needed
 RSI_TIMEFRAMES = (H1, M15)  # timeframes the RSI is read on (each one can trigger)
 RSI_PERIOD = 14
-RSI_OVERBOUGHT = 80    # above this -> SELL immediately
-RSI_OVERSOLD = 20      # below this -> BUY immediately
+RSI_OVERBOUGHT = 70    # at/above this -> SELL advice
+RSI_OVERSOLD = 30      # at/below this -> BUY advice
 RSI_CANDLES = 200      # candles fetched so the RSI matches the chart
 
 # Price levels that confirm the RSI signal:
@@ -348,7 +348,7 @@ class Bot(BoulingerBands):
 
         timeframe, direction, value, price = chosen
         limit = RSI_OVERSOLD if direction == "BUY" else RSI_OVERBOUGHT
-        side = "below" if direction == "BUY" else "above"
+        side = "at/below" if direction == "BUY" else "at/above"
         tf_name = TF_NAMES.get(timeframe, str(timeframe))
         level_tf = TF_NAMES.get(LEVEL_TIMEFRAME, str(LEVEL_TIMEFRAME))
         level = down_level if direction == "BUY" else up_level
@@ -547,7 +547,7 @@ class Bot(BoulingerBands):
               f"{'required filter for Bollinger signals' if USE_SAR_FILTER else 'OFF'}")
         rsi_tfs = " / ".join(tf(t) for t in RSI_TIMEFRAMES)
         print(f"  RSI             : period {self.rsi.period}, {rsi_tfs}, "
-              f"BUY below {self.rsi.oversold}, SELL above {self.rsi.overbought}")
+              f"BUY at/below {self.rsi.oversold}, SELL at/above {self.rsi.overbought}")
         print(f"                    confirmed by {tf(LEVEL_TIMEFRAME)} price levels: "
               f"BUY at/below average low, SELL at/above average high "
               f"({LEVEL_CANDLES} closed bars)")

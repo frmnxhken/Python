@@ -66,10 +66,10 @@ class RSI:
     """
     Relative Strength Index with Wilder's smoothing (same method as MT5's iRSI).
     Pure calculation, no MT5 calls.
-    Above `overbought` -> "SELL", below `oversold` -> "BUY".
+    At/above `overbought` -> "SELL", at/below `oversold` -> "BUY".
     """
 
-    def __init__(self, period=14, overbought=80, oversold=20):
+    def __init__(self, period=14, overbought=70, oversold=30):
         self.period = period
         self.overbought = overbought
         self.oversold = oversold
@@ -97,10 +97,10 @@ class RSI:
         return 100.0 - 100.0 / (1.0 + rs)
 
     def signal(self, value):
-        """"BUY" if the RSI is below oversold, "SELL" if above overbought, else None."""
-        if value < self.oversold:
+        """"BUY" if RSI is at/below oversold, "SELL" if at/above overbought, else None."""
+        if value <= self.oversold:
             return "BUY"
-        if value > self.overbought:
+        if value >= self.overbought:
             return "SELL"
         return None
 
