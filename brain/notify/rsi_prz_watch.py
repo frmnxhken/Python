@@ -107,6 +107,7 @@ def compute_tf(symbol: str, tf_name: str, tf: int, lookback: int, period: int,
     highs = np.array([r["high"] for r in rates], dtype=float)
     lows = np.array([r["low"] for r in rates], dtype=float)
     times = [int(r["time"]) for r in rates]
+    tick_vol = np.array([r["tick_volume"] for r in rates], dtype=float)
     rsi = rsi_wilder(closes, period)
 
     def collect(mask, side):
@@ -125,13 +126,33 @@ def compute_tf(symbol: str, tf_name: str, tf: int, lookback: int, period: int,
 
     oversold_s = collect(rsi <= oversold, f"oversold<={oversold:g}")
     overbought_s = collect(rsi >= overbought, f"overbought>={overbought:g}")
+
+    # volume/trend context for suggestion (analysis only)
+    vol_n = 20
+    avg_vol = float(tick_vol[-vol_n:].mean()) if len(tick_vol) >= vol_n else float(tick_vol.mean())
+    last_vol = float(tick_vol[-1])
+    rvol = (last_vol / avg_vol) if avg_vol > 0 else 1.0
+    sma_n = 20
+    sma20 = float(closes[-sma_n:].mean()) if len(closes) >= sma_n else float(closes.mean())
+    prev_high = float(highs[-21:-1].max()) if len(highs) > 21 else float(highs[:-1].max())
+    prev_low = float(lows[-21:-1].min()) if len(lows) > 21 else float(lows[:-1].min())
+    last_close = float(closes[-1])
+    trend = "bullish" if last_close >= sma20 else "bearish"
+
     return {
         "tf": tf_name,
         "bars": len(rates),
-        "last_close": float(closes[-1]),
+        "last_close": last_close,
         "last_rsi": float(rsi[-1]) if not np.isnan(rsi[-1]) else None,
         "oversold": oversold_s,
         "overbought": overbought_s,
+        "rvol": rvol,
+        "last_vol": last_vol,
+        "avg_vol": avg_vol,
+        "sma20": sma20,
+        "trend": trend,
+        "prev_high_20": prev_high,
+        "prev_low_20": prev_low,
     }
 
 
@@ -146,24 +167,44 @@ def _fmt_stats(s: TouchStats | None) -> list[str]:
     ]
 
 
-def build_message(symbol: str, results: list[dict], alerts: list[str]) -> str:
-    lines = ["RSI PRZ ANALYSIS (analysis only)", f"Symbol: {symbol}", "TFs: M15/M30/H1/H4 | RSI(14) | levels 30/70", "Learn window: previous candles (4-8 months default)", ""]
+def build_message(symbol: str, results: list[dict], alerts: list[str], price: float = 0.0) -> str:
+    lines = [
+        "RSI PRZ ANALYSIS",
+        f"Symbol: {symbol}",
+        "TF: M15/M30/H1/H4 RSI(14) 30/70",
+        "Learn window: previous candles (4-8 months default)",
+        "Analysis only (no order)",
+        "",
+    ]
+    # market suggestion (continue vs breakout supported by volume)
+    lines.extend(market_suggestion(results, price))
+    lines.append("")
+
     if alerts:
-        lines.append("STANDBY ALERT (price touched PRZ high):")
-        for a in alerts:
+        lines.append("STANDBY (harga sentuh PRZ):")
+        for a in alerts[:8]:
             lines.append(f"- {a}")
         lines.append("")
+
     for r in results:
-        lines.append(f"[{r['tf']}] bars={r.get('bars','?')} close={r.get('last_close',0):.2f} RSI={_fmt(r.get('last_rsi'))}")
+        rvol = r.get("rvol")
+        vol_s = f" RVOL={rvol:.2f}x" if isinstance(rvol, (int, float)) else ""
+        lines.append(f"[{r['tf']}] close={r.get('last_close',0):.2f} RSI={_fmt(r.get('last_rsi'))}{vol_s}")
         if r.get("error"):
-            lines.append(f"  error: {r['error']}")
+            lines.append(f"  err: {r['error']}")
             continue
-        lines.append(f"  <=30 oversold:")
-        lines.extend(_fmt_stats(r.get("oversold")))
-        lines.append(f"  >=70 overbought:")
-        lines.extend(_fmt_stats(r.get("overbought")))
-        lines.append("")
-    lines.append("Route: PC -> VPS -> WhatsApp")
+        os_s = r.get("oversold")
+        ob_s = r.get("overbought")
+        if os_s:
+            lines.append(f"  OS<=30: n={os_s.count} PRZ {os_s.avg_low:.2f}-{os_s.avg_high:.2f}")
+        else:
+            lines.append("  OS<=30: -")
+        if ob_s:
+            lines.append(f"  OB>=70: n={ob_s.count} PRZ {ob_s.avg_low:.2f}-{ob_s.avg_high:.2f}")
+        else:
+            lines.append("  OB>=70: -")
+    lines.append("")
+    lines.append("Route: PC->VPS->WA")
     return "\n".join(lines).strip()
 
 
@@ -185,6 +226,84 @@ def find_alerts(results: list[dict], price: float) -> list[str]:
             if price <= s.avg_low:
                 alerts.append(f"{r['tf']} {s.side} PRZ low touched ({price:.2f} <= {s.avg_low:.2f}) standby")
     return alerts
+
+
+def _pick_main(results: list[dict]) -> dict | None:
+    by_tf = {r.get("tf"): r for r in results if not r.get("error")}
+    for name in ("H1", "H4", "M30", "M15"):
+        if name in by_tf:
+            return by_tf[name]
+    for r in results:
+        if not r.get("error"):
+            return r
+    return None
+
+
+def market_suggestion(results: list[dict], price: float) -> list[str]:
+    # Analysis-only suggestion: continue vs breakout supported by volume.
+    r = _pick_main(results)
+    if r is None:
+        return ["Saran: data tidak cukup (analisis saja)."]
+
+    tf = r.get("tf", "?")
+    close = float(r.get("last_close") or price)
+    rvol = float(r.get("rvol") or 1.0)
+    trend = str(r.get("trend") or "range")
+    sma20 = float(r.get("sma20") or close)
+    prev_high = float(r.get("prev_high_20") or close)
+    prev_low = float(r.get("prev_low_20") or close)
+    rsi = r.get("last_rsi")
+    os_s = r.get("oversold")
+    ob_s = r.get("overbought")
+
+    high_vol = rvol >= 1.5
+    low_vol = rvol <= 0.7
+    breakout_up = close > prev_high and high_vol
+    breakout_down = close < prev_low and high_vol
+    # PRZ boundary breakout with volume support
+    if ob_s and close > ob_s.avg_high and high_vol:
+        breakout_up = True
+    if os_s and close < os_s.avg_low and high_vol:
+        breakout_down = True
+
+    lines = [f"SARAN MARKET ({tf}, analisis saja):"]
+    lines.append(f"Volume RVOL20: {rvol:.2f}x" + (" (tinggi)" if high_vol else " (rendah)" if low_vol else " (normal)"))
+    lines.append(f"Trend: {trend} | RSI={_fmt(rsi)}")
+    lines.append(f"Close: {close:.2f}")
+
+    if breakout_up or breakout_down:
+        arah = "BUY breakout" if breakout_up else "SELL breakout"
+        lines.append(f"Arah: {arah}")
+        lines.append("Didukung: volume tinggi")
+        lines.append("Harga terindikasi akan breakout, tidak ada saran open order")
+        return lines
+
+    # Continue: suggest open price based on direction/PRZ
+    if trend == "bullish":
+        if os_s:
+            open_price = min(close, os_s.avg_high)
+            zone = f"{os_s.avg_low:.2f}-{os_s.avg_high:.2f}"
+        else:
+            open_price = min(close, sma20)
+            zone = f"SMA20 {sma20:.2f}"
+        lines.append("Arah: BUY lanjut")
+        lines.append("Volume: tidak dukung breakout")
+        lines.append(f"Saran open: BUY {open_price:.2f}")
+        lines.append(f"Area PRZ/support: {zone}")
+    else:
+        if ob_s:
+            open_price = max(close, ob_s.avg_low)
+            zone = f"{ob_s.avg_low:.2f}-{ob_s.avg_high:.2f}"
+        else:
+            open_price = max(close, sma20)
+            zone = f"SMA20 {sma20:.2f}"
+        lines.append("Arah: SELL lanjut")
+        lines.append("Volume: tidak dukung breakout")
+        lines.append(f"Saran open: SELL {open_price:.2f}")
+        lines.append(f"Area PRZ/resist: {zone}")
+
+    lines.append("Catatan: analisis saja, bukan order.")
+    return lines
 
 
 def load_state() -> dict:
@@ -267,7 +386,7 @@ def main(argv=None) -> int:
             if len(sent) > 2000:
                 for k in sorted(sent)[:1000]:
                     sent.pop(k, None)
-            msg = build_message(args.symbol, results, new_alerts)
+            msg = build_message(args.symbol, results, new_alerts, price=price)
             msg = msg.replace("Learn window: previous candles (4-8 months default)",
                               f"Learn window: last {args.months} months" + (" (bar override)" if args.lookback>0 else ""))
             print(msg)
